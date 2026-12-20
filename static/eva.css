@@ -205,3 +205,16 @@ html[data-theme="light"] .eva-shell-footer{border-color:#cbd8e6;color:#52677e}
 .chat-auto-audio small{color:#7edfff;font-size:9px;font-weight:800;letter-spacing:.15em}
 .chat-auto-audio audio{width:100%;height:36px}
 html[data-theme="light"] .chat-auto-audio{background:#eef8ff;border-color:#c4e6f5}
+
+.dashboard-preference-strip{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:16px}
+.dashboard-preference-strip>div{display:flex;align-items:center;gap:12px;padding:14px 16px;border:1px solid rgba(148,183,220,.15);border-radius:15px;background:linear-gradient(145deg,rgba(15,27,44,.82),rgba(10,17,29,.92))}
+.dashboard-preference-strip>div>span:last-child{display:grid;gap:4px}
+.dashboard-preference-strip small{color:#91a3bb;font-size:8px;font-weight:800;letter-spacing:.14em}
+.dashboard-preference-strip b{color:#eaf5ff;font-size:12px}
+.preference-icon{display:grid;place-items:center;width:38px;height:38px;border-radius:12px;background:rgba(73,200,255,.1);color:#8beaff;font-size:17px}
+.preference-icon.violet{background:rgba(143,107,255,.13);color:#c5b5ff}
+.preference-icon.green{background:rgba(58,205,139,.12);color:#9df0c2}
+.service-missing{color:#fbbf72;font-size:9px;white-space:nowrap}
+html[data-theme="light"] .dashboard-preference-strip>div{background:#fff;border-color:#d2deea}
+html[data-theme="light"] .dashboard-preference-strip b{color:#17263a}
+@media(max-width:640px){.dashboard-preference-strip{grid-template-columns:1fr}.dashboard-preference-strip>div{padding:12px 14px}}
