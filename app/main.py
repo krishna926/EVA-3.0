@@ -128,11 +128,15 @@ def chatpage(req:Request,cid:int|None=None):
         return render(req,"chat.html",user=u,chat=c,messages=msgs)
 
 @app.post("/chat")
-def send(req:Request,prompt:str=Form(...),cid:int|None=Form(None)):
+def send(req:Request,prompt:str=Form(...),cid:str|None=Form(None)):
+    # HTML hidden inputs submit an empty string for a new conversation.
+    # Parse only positive integer chat IDs; never let an empty value become a 422 error.
+    raw_cid=(cid or "").strip()
+    chat_id=int(raw_cid) if raw_cid.isdigit() and int(raw_cid)>0 else None
     with SessionLocal() as db:
         u=who(req,db)
         if not u: return RedirectResponse("/login",303)
-        c=db.get(Chat,cid) if cid else None
+        c=db.get(Chat,chat_id) if chat_id else None
         if c and c.user_id!=u.id: raise HTTPException(404)
         if not c: c=Chat(user_id=u.id,title=prompt[:70]); db.add(c); db.commit(); db.refresh(c)
         history=db.scalars(select(Message).where(Message.chat_id==c.id).order_by(Message.id.desc()).limit(12)).all()
