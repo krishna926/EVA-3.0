@@ -200,3 +200,8 @@ html[data-theme="light"] .settings-toggle b,html[data-theme="light"] .profile-fo
 html[data-theme="light"] .settings-fields input,html[data-theme="light"] .settings-fields select,html[data-theme="light"] .profile-form input{background:#fff;border-color:#c4d2e1;color:#17263a}
 html[data-theme="light"] .eva-shell-footer{border-color:#cbd8e6;color:#52677e}
 @media(max-width:650px){.settings-card,.profile-card{padding:18px}.settings-fields{grid-template-columns:1fr}.settings-status{display:none}.settings-actions>*{flex:1}.settings-actions .button-primary{width:100%}}
+
+.chat-auto-audio{display:grid;gap:8px;margin:0 0 16px;padding:12px 14px;border:1px solid rgba(73,200,255,.2);border-radius:13px;background:rgba(73,200,255,.06)}
+.chat-auto-audio small{color:#7edfff;font-size:9px;font-weight:800;letter-spacing:.15em}
+.chat-auto-audio audio{width:100%;height:36px}
+html[data-theme="light"] .chat-auto-audio{background:#eef8ff;border-color:#c4e6f5}
