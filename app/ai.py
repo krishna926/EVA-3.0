@@ -85,3 +85,10 @@ def speech(text):
     except (KeyError, IndexError, StopIteration, ValueError) as exc:
         print(f"Gemini TTS response parsing error: {type(exc).__name__}")
         return None, "Gemini did not return playable audio. Check that the selected Gemini model supports text-to-speech."
+
+
+def video_analysis(data, mime, question):
+    prompt = question or "Summarize this video and explain the important events."
+    payload = {"contents": [{"role": "user", "parts": [{"text": prompt}, {"inline_data": {"mime_type": mime, "data": base64.b64encode(data).decode("ascii")}}]}]}
+    result, error = _post(TEXT_MODEL, payload, timeout=180)
+    return error or _text(result)
