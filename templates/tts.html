@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block title %}Text to speech{% endblock %}
+{% block content %}
+<div class="feature-page">
+  <div class="feature-heading"><p class="eyebrow">VOICE OUTPUT</p><h1>Listen to your information<span class="accent">.</span></h1><p class="muted">Generate natural spoken audio from text using your saved ElevenLabs voice.</p></div>
+  <section class="feature-card"><div class="feature-card-icon violet">♫</div><h2>Text to speech</h2><form method="post" action="/speak" target="_blank" class="feature-form"><label>Text for EVA to read<textarea name="text" rows="6" maxlength="4000" required placeholder="Enter the text you want EVA to read aloud…"></textarea></label><button class="button-primary" type="submit">Generate voice <span>↗</span></button></form></section>
+  <p class="feature-note">Voice selection and speaking speed are managed in <a href="/settings">Settings &amp; preferences</a>.</p>
+</div>
+{% endblock %}
