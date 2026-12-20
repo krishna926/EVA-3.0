@@ -166,7 +166,28 @@ def send(req:Request,prompt:str=Form(...),cid:str|None=Form(None)):
         if not u: return RedirectResponse("/login",303)
         c=db.get(Chat,chat_id) if chat_id else None
         if c and c.user_id!=u.id: raise HTTPException(404)
-        if not c: c=Chat(user_id=u.id,title=prompt[:70]); db.add(c); db.commit(); db.refresh(c)
+
+        # Respect the account's conversation-storage choice. With consent off,
+        # answer in this request without writing the prompt or reply to Neon.
+        if not u.consent_save_conversations:
+            existing = db.scalars(
+                select(Message).where(Message.chat_id==c.id).order_by(Message.id).limit(12)
+            ).all() if c else []
+            history = [{"role":m.role,"content":m.content} for m in existing]
+            answer = chat(prompt,history,language=u.preferred_language,style=u.ai_response_style)
+            ephemeral = list(existing) + [
+                {"role":"user","content":prompt},
+                {"role":"assistant","content":answer},
+            ]
+            auto_audio = None
+            if u.auto_speak_responses:
+                audio = speech(answer,voice_id=u.elevenlabs_voice_id or os.getenv("ELEVENLABS_VOICE_ID"),speed=u.speaking_speed or 1.0)
+                if isinstance(audio,bytes):
+                    auto_audio = base64.b64encode(audio).decode("ascii")
+            return render(req,"chat.html",user=u,chat=c,messages=ephemeral,auto_audio=auto_audio)
+
+        if not c:
+            c=Chat(user_id=u.id,title=prompt[:70]); db.add(c); db.commit(); db.refresh(c)
         history=db.scalars(select(Message).where(Message.chat_id==c.id).order_by(Message.id.desc()).limit(12)).all()
         db.add(Message(chat_id=c.id,role="user",content=prompt)); db.commit()
         answer=chat(prompt,[{"role":m.role,"content":m.content} for m in reversed(history)],language=u.preferred_language,style=u.ai_response_style)
