@@ -2,27 +2,67 @@
 {% block title %}AI Assistant{% endblock %}
 {% block content %}
 <div class="chat-layout">
-  <div class="chat-heading"><div><p class="eyebrow">GEMINI CONVERSATIONAL INTELLIGENCE</p><h1>Talk to EVA<span class="accent">.</span></h1><p class="muted">Type a message or upload a voice recording. EVA can reply with generated speech.</p></div><a class="button-ghost" href="/dashboard">← Workspace</a></div>
-  {% if notice %}<div class="voice-notice">{{ notice }}</div>{% endif %}
+  <div class="chat-heading"><div><p class="eyebrow">GEMINI CONVERSATIONAL INTELLIGENCE</p><h1>Talk to EVA<span class="accent">.</span></h1><p class="muted">Talk, type, share an image or ask EVA to understand a video.</p></div><a class="button-ghost" href="/dashboard">← Workspace</a></div>
+  {% if notice %}<div class="voice-notice" role="status">{{ notice }}</div>{% endif %}
   <section class="chat-window" aria-label="Conversation">
     {% for m in messages %}
-      <article class="chat-message {{ 'user' if m.role == 'user' else 'assistant' }}"><small>{{ 'YOU' if m.role == 'user' else 'EVA' }}</small><p>{{ m.content }}</p>{% if m.role == "assistant" %}<form method="post" action="/speak" class="voice-play"><input type="hidden" name="text" value="{{ m.content }}"><button class="text-link" type="submit">♫ Speak with Gemini</button></form>{% endif %}</article>
+      <article class="chat-message {{ 'user' if m.role == 'user' else 'assistant' }}"><small>{{ 'YOU' if m.role == 'user' else 'EVA' }}</small><p>{{ m.content }}</p>{% if m.role == "assistant" %}<form method="post" action="/speak" class="voice-play"><input type="hidden" name="text" value="{{ m.content }}"><button class="text-link" type="submit">♫ Listen to EVA</button></form>{% endif %}</article>
     {% else %}
-      <div class="chat-empty"><div class="chat-empty-mark">EVA</div><h2>How can I help you today?</h2><p>Start with a question, upload a voice recording or ask EVA to understand an image.</p></div>
+      <div class="chat-empty"><div class="chat-empty-mark">EVA</div><h2>How can I help you today?</h2><p>Hold the microphone and speak naturally, or type your message below.</p></div>
     {% endfor %}
   </section>
-  <form class="chat-composer" method="post" action="/chat">
+  <form class="chat-composer" method="post" action="/chat" id="eva-chat-form">
     <input type="hidden" name="cid" value="{{ chat.id if chat else '' }}">
-    <textarea name="prompt" rows="2" placeholder="Message EVA…" required aria-label="Message EVA">{{ transcribed_text or '' }}</textarea>
+    <textarea id="eva-prompt" name="prompt" rows="2" placeholder="Message EVA…" required aria-label="Message EVA">{{ transcribed_text or '' }}</textarea>
     <button class="button-primary" type="submit">Send ↗</button>
   </form>
-  <section class="voice-tools">
-    <div><p class="eyebrow">SPEECH TO TEXT</p><h3>Speak to EVA</h3><p class="muted">Upload an audio recording. Gemini will transcribe it into the message box.</p></div>
-    <form method="post" action="/transcribe" enctype="multipart/form-data" class="voice-upload">
-      <input type="hidden" name="cid" value="{{ chat.id if chat else '' }}">
-      <label class="voice-file">Choose audio <input type="file" name="audio" accept="audio/*" required></label>
-      <button class="button-ghost" type="submit">Transcribe with Gemini</button>
-    </form>
-  </section>
+  <div class="voice-control-row">
+    <button type="button" id="eva-hold-talk" class="hold-talk" aria-label="Hold to talk to EVA"><span class="mic-symbol">🎙</span><span><b>Hold to talk</b><small id="eva-mic-status">Press and hold to speak</small></span></button>
+    <span class="voice-hint">Your speech is transcribed by Gemini. Review it before sending.</span>
+  </div>
+  <div class="chat-tools-grid">
+    <a class="chat-tool-card" href="/vision"><span>◉</span><b>Analyze an image</b><small>Explain photos, objects and text</small></a>
+    <a class="chat-tool-card" href="/video"><span>▣</span><b>Summarize a video</b><small>Understand scenes and key events</small></a>
+  </div>
 </div>
+<script>
+(()=>{
+ const button=document.getElementById('eva-hold-talk');
+ const status=document.getElementById('eva-mic-status');
+ const prompt=document.getElementById('eva-prompt');
+ if(!button||!navigator.mediaDevices||!window.MediaRecorder){if(status)status.textContent='Microphone recording is not supported in this browser';return;}
+ let recorder=null,stream=null,chunks=[],active=false;
+ const setStatus=(text)=>{status.textContent=text;};
+ async function start(e){
+   if(e)e.preventDefault(); if(active)return; active=true; button.classList.add('recording');setStatus('Listening… release to finish');
+   try{
+     stream=await navigator.mediaDevices.getUserMedia({audio:true});
+     const mime=['audio/webm;codecs=opus','audio/webm','audio/ogg;codecs=opus'].find(x=>MediaRecorder.isTypeSupported(x));
+     recorder=mime?new MediaRecorder(stream,{mimeType:mime}):new MediaRecorder(stream);chunks=[];
+     recorder.ondataavailable=ev=>{if(ev.data&&ev.data.size)chunks.push(ev.data);};
+     recorder.onstop=async()=>{
+       stream.getTracks().forEach(t=>t.stop());button.classList.remove('recording');
+       const blob=new Blob(chunks,{type:recorder.mimeType||'audio/webm'});
+       if(!blob.size){setStatus('No audio captured. Hold and try again.');return;}
+       setStatus('Gemini is transcribing…');button.disabled=true;
+       try{
+         const data=new FormData();data.append('audio',blob,'eva-recording.webm');
+         const response=await fetch('/api/transcribe',{method:'POST',body:data,credentials:'same-origin'});
+         const result=await response.json();
+         if(!response.ok)throw new Error(result.error||'Transcription failed.');
+         prompt.value=(prompt.value?prompt.value+' ':'')+result.transcript;prompt.focus();setStatus('Transcription ready. Review and press Send.');
+       }catch(err){setStatus(err.message||'Could not transcribe audio.');}
+       finally{button.disabled=false;active=false;recorder=null;stream=null;}
+     };
+     recorder.start();
+   }catch(err){active=false;button.classList.remove('recording');setStatus(err.name==='NotAllowedError'?'Allow microphone access in your browser.':'Could not start microphone. Try again.');if(stream)stream.getTracks().forEach(t=>t.stop());}
+ }
+ function stop(e){if(e)e.preventDefault();if(recorder&&recorder.state==='recording'){setStatus('Processing your speech…');recorder.stop();}else{active=false;button.classList.remove('recording');}}
+ button.addEventListener('pointerdown',start);
+ button.addEventListener('pointerup',stop);
+ button.addEventListener('pointerleave',()=>{if(recorder&&recorder.state==='recording')stop();});
+ button.addEventListener('pointercancel',stop);
+ button.addEventListener('contextmenu',e=>e.preventDefault());
+})();
+</script>
 {% endblock %}
