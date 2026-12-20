@@ -1,0 +1,132 @@
+import os
+from pathlib import Path
+from dotenv import load_dotenv
+from fastapi import FastAPI, Request, Form, UploadFile, File, HTTPException
+from fastapi.responses import RedirectResponse, HTMLResponse, Response
+from fastapi.staticfiles import StaticFiles
+from fastapi.templating import Jinja2Templates
+from starlette.middleware.sessions import SessionMiddleware
+from sqlalchemy import select
+from passlib.context import CryptContext
+from .db import Base, engine, SessionLocal
+from .models import User, Chat, Message
+from .ai import chat, vision, speech
+
+load_dotenv()
+BASE=Path(__file__).resolve().parent.parent
+Base.metadata.create_all(engine)
+app=FastAPI(title="EVA")
+app.add_middleware(SessionMiddleware, secret_key=os.getenv("SESSION_SECRET","CHANGE_ME"), https_only=os.getenv("COOKIE_SECURE","false").lower()=="true", same_site="lax")
+app.mount("/static",StaticFiles(directory=BASE/"static"),name="static")
+tpl=Jinja2Templates(directory=BASE/"templates")
+pwd=CryptContext(schemes=["bcrypt"],deprecated="auto")
+
+def dbdep():
+    db=SessionLocal()
+    try: yield db
+    finally: db.close()
+
+def render(req,name,**kw): return tpl.TemplateResponse(request=req,name=name,context={"request":req,**kw})
+def who(req,db): return db.get(User,req.session["uid"]) if req.session.get("uid") else None
+
+@app.get("/health")
+def health(): return {"status":"ok","app":"EVA"}
+
+@app.get("/",response_class=HTMLResponse)
+def home(req:Request):
+    with SessionLocal() as db:
+        u=who(req,db)
+        return RedirectResponse("/dashboard",303) if u else render(req,"landing.html")
+
+@app.get("/register",response_class=HTMLResponse)
+def regpage(req:Request): return render(req,"auth.html",mode="register",error=None)
+@app.post("/register")
+def register(req:Request,email:str=Form(...),name:str=Form(...),password:str=Form(...)):
+    if len(password)<10: return render(req,"auth.html",mode="register",error="Password must be at least 10 characters.")
+    with SessionLocal() as db:
+        email=email.lower().strip()
+        if db.scalar(select(User).where(User.email==email)): return render(req,"auth.html",mode="register",error="Email already registered.")
+        u=User(email=email,name=name.strip(),password_hash=pwd.hash(password)); db.add(u); db.commit(); db.refresh(u); req.session["uid"]=u.id
+    return RedirectResponse("/dashboard",303)
+
+@app.get("/login",response_class=HTMLResponse)
+def loginpage(req:Request): return render(req,"auth.html",mode="login",error=None)
+@app.post("/login")
+def login(req:Request,email:str=Form(...),password:str=Form(...)):
+    with SessionLocal() as db:
+        u=db.scalar(select(User).where(User.email==email.lower().strip()))
+        if not u or not pwd.verify(password,u.password_hash): return render(req,"auth.html",mode="login",error="Incorrect email or password.")
+        req.session["uid"]=u.id
+    return RedirectResponse("/dashboard",303)
+@app.post("/logout")
+def logout(req:Request): req.session.clear(); return RedirectResponse("/",303)
+
+@app.get("/dashboard",response_class=HTMLResponse)
+def dashboard(req:Request):
+    with SessionLocal() as db:
+        u=who(req,db)
+        if not u: return RedirectResponse("/login",303)
+        chats=db.scalars(select(Chat).where(Chat.user_id==u.id).order_by(Chat.id.desc()).limit(12)).all()
+        return render(req,"dashboard.html",user=u,chats=chats)
+
+@app.get("/chat",response_class=HTMLResponse)
+def chatpage(req:Request,cid:int|None=None):
+    with SessionLocal() as db:
+        u=who(req,db)
+        if not u: return RedirectResponse("/login",303)
+        c=db.get(Chat,cid) if cid else None
+        if c and c.user_id!=u.id: raise HTTPException(404)
+        msgs=db.scalars(select(Message).where(Message.chat_id==c.id).order_by(Message.id)).all() if c else []
+        return render(req,"chat.html",user=u,chat=c,messages=msgs)
+
+@app.post("/chat")
+def send(req:Request,prompt:str=Form(...),cid:int|None=Form(None)):
+    with SessionLocal() as db:
+        u=who(req,db)
+        if not u: return RedirectResponse("/login",303)
+        c=db.get(Chat,cid) if cid else None
+        if c and c.user_id!=u.id: raise HTTPException(404)
+        if not c: c=Chat(user_id=u.id,title=prompt[:70]); db.add(c); db.commit(); db.refresh(c)
+        history=db.scalars(select(Message).where(Message.chat_id==c.id).order_by(Message.id.desc()).limit(12)).all()
+        db.add(Message(chat_id=c.id,role="user",content=prompt)); db.commit()
+        answer=chat(prompt,[{"role":m.role,"content":m.content} for m in reversed(history)])
+        db.add(Message(chat_id=c.id,role="assistant",content=answer)); db.commit()
+        return RedirectResponse(f"/chat?cid={c.id}",303)
+
+@app.get("/vision",response_class=HTMLResponse)
+def visionpage(req:Request):
+    with SessionLocal() as db:
+        u=who(req,db)
+        return RedirectResponse("/login",303) if not u else render(req,"vision.html",user=u,result=None,error=None)
+@app.post("/vision",response_class=HTMLResponse)
+async def visionpage_post(req:Request,image:UploadFile=File(...),question:str=Form("Describe this image.")):
+    with SessionLocal() as db:
+        u=who(req,db)
+        if not u: return RedirectResponse("/login",303)
+        raw=await image.read()
+        if len(raw)>8*1024*1024: return render(req,"vision.html",user=u,result=None,error="Image limit is 8 MB.")
+        if image.content_type not in ("image/jpeg","image/png","image/webp"): return render(req,"vision.html",user=u,result=None,error="Use JPG, PNG or WEBP.")
+        return render(req,"vision.html",user=u,result=vision(raw,image.content_type,question),error=None)
+
+@app.get("/settings",response_class=HTMLResponse)
+def settings(req:Request):
+    with SessionLocal() as db:
+        u=who(req,db)
+        return RedirectResponse("/login",303) if not u else render(req,"settings.html",user=u,saved=False)
+@app.post("/settings")
+def save_settings(req:Request,theme:str=Form("dark"),accent:str=Form("#39d5ff")):
+    with SessionLocal() as db:
+        u=who(req,db)
+        if not u: return RedirectResponse("/login",303)
+        u.theme=theme if theme in ("dark","light") else "dark"
+        u.accent=accent if len(accent)==7 and accent.startswith("#") else "#39d5ff"
+        db.commit()
+        return render(req,"settings.html",user=u,saved=True)
+
+@app.post("/speak")
+def speak(req:Request,text:str=Form(...)):
+    with SessionLocal() as db:
+        if not who(req,db): raise HTTPException(401)
+    result=speech(text)
+    if isinstance(result,str): return HTMLResponse(result,503)
+    return Response(result,media_type="audio/mpeg")
