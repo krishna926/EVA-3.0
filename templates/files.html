@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}Documents & media{% endblock %}
+{% block content %}
+<div class="feature-page">
+  <div class="feature-heading"><p class="eyebrow">SMART WORKSPACE</p><h1>Make information usable<span class="accent">.</span></h1><p class="muted">Give EVA a document and ask for a summary, explanation or key information.</p></div>
+  {% if error %}<div class="feature-alert error" role="alert">{{ error }}</div>{% endif %}
+  <section class="feature-card">
+    <div class="feature-card-icon green">▤</div><h2>Document understanding</h2><p class="muted">Upload a PDF or plain-text file (up to 12 MB).</p>
+    <form method="post" action="/files" enctype="multipart/form-data" class="feature-form"><label>Choose document<input type="file" name="document" accept=".pdf,.txt,application/pdf,text/plain" required></label><label>What should EVA do?<textarea name="question" rows="3">Summarize this document and list its key points.</textarea></label><button class="button-primary" type="submit">Analyze document <span>↗</span></button></form>
+  </section>
+  {% if result %}<section class="feature-result"><p class="eyebrow">EVA INSIGHT</p><h2>Document analysis</h2><div class="feature-result-text">{{ result }}</div></section>{% endif %}
+  <p class="feature-note">This first server-side version supports searchable PDF text and TXT files. Scanned PDFs and other media formats need a later OCR/media-processing stage.</p>
+</div>
+{% endblock %}
