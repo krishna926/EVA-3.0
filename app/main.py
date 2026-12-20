@@ -14,6 +14,7 @@ from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 from starlette.middleware.sessions import SessionMiddleware
 from sqlalchemy import select, text
+from pypdf import PdfReader
 from passlib.context import CryptContext
 from authlib.integrations.starlette_client import OAuth
 from .db import Base, engine, SessionLocal
@@ -260,7 +261,7 @@ async def files_upload(req:Request,document:UploadFile=File(...),question:str=Fo
             if filename.endswith(".pdf") or document.content_type=="application/pdf":
                 reader=PdfReader(io.BytesIO(raw))
                 extracted="\n".join(page.extract_text() or "" for page in reader.pages)
-            elif filename.endswith(".txt") or document.content_type.startswith("text/"):
+            elif filename.endswith(".txt") or (document.content_type or "").startswith("text/"):
                 extracted=raw.decode("utf-8",errors="replace")
             else:
                 return render(req,"files.html",user=u,result=None,error="For now, upload a PDF or plain-text (.txt) document.")
