@@ -182,7 +182,25 @@ async def visionpage_post(req:Request,image:UploadFile=File(...),question:str=Fo
 def settings(req:Request):
     with SessionLocal() as db:
         u=who(req,db)
-        return RedirectResponse("/login",303) if not u else render(req,"settings.html",user=u,saved=False)
+        if not u:
+            return RedirectResponse("/login",303)
+        voices = []
+        api_key = os.getenv("ELEVENLABS_API_KEY")
+        if api_key:
+            try:
+                response = requests.get(
+                    "https://api.elevenlabs.io/v1/voices",
+                    headers={"xi-api-key": api_key},
+                    timeout=8,
+                )
+                response.raise_for_status()
+                voices = [
+                    {"voice_id": voice["voice_id"], "name": voice["name"]}
+                    for voice in response.json().get("voices", [])
+                ]
+            except Exception:
+                voices = []
+        return render(req,"settings.html",user=u,saved=False,voices=voices)
 @app.post("/settings")
 def save_settings(
     req:Request,
