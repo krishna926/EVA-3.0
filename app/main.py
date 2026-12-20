@@ -1,4 +1,6 @@
 import os
+import base64
+import requests
 from pathlib import Path
 from dotenv import load_dotenv
 
@@ -10,7 +12,7 @@ from fastapi.responses import RedirectResponse, HTMLResponse, Response
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 from starlette.middleware.sessions import SessionMiddleware
-from sqlalchemy import select
+from sqlalchemy import select, text
 from passlib.context import CryptContext
 from authlib.integrations.starlette_client import OAuth
 from .db import Base, engine, SessionLocal
@@ -19,6 +21,23 @@ from .ai import chat, vision, speech
 
 BASE=Path(__file__).resolve().parent.parent
 Base.metadata.create_all(engine)
+
+# Add preference columns to existing Neon databases without deleting user data.
+with engine.begin() as connection:
+    connection.execute(text("""
+        ALTER TABLE eva_users
+        ADD COLUMN IF NOT EXISTS preferred_language VARCHAR(16) NOT NULL DEFAULT 'en',
+        ADD COLUMN IF NOT EXISTS ai_response_style VARCHAR(16) NOT NULL DEFAULT 'detailed',
+        ADD COLUMN IF NOT EXISTS elevenlabs_voice_id VARCHAR(128) NOT NULL DEFAULT '',
+        ADD COLUMN IF NOT EXISTS speaking_speed DOUBLE PRECISION NOT NULL DEFAULT 1.0,
+        ADD COLUMN IF NOT EXISTS auto_speak_responses BOOLEAN NOT NULL DEFAULT FALSE,
+        ADD COLUMN IF NOT EXISTS high_contrast BOOLEAN NOT NULL DEFAULT FALSE,
+        ADD COLUMN IF NOT EXISTS reduce_motion BOOLEAN NOT NULL DEFAULT FALSE,
+        ADD COLUMN IF NOT EXISTS font_scale DOUBLE PRECISION NOT NULL DEFAULT 1.0,
+        ADD COLUMN IF NOT EXISTS consent_save_conversations BOOLEAN NOT NULL DEFAULT TRUE,
+        ADD COLUMN IF NOT EXISTS consent_save_transcripts BOOLEAN NOT NULL DEFAULT FALSE,
+        ADD COLUMN IF NOT EXISTS consent_save_documents BOOLEAN NOT NULL DEFAULT FALSE
+    """))
 app=FastAPI(title="EVA")
 app.add_middleware(SessionMiddleware, secret_key=os.getenv("SESSION_SECRET","CHANGE_ME"), https_only=os.getenv("COOKIE_SECURE","false").lower()=="true", same_site="lax")
 app.mount("/static",StaticFiles(directory=BASE/"static"),name="static")
@@ -115,7 +134,13 @@ def dashboard(req:Request):
         u=who(req,db)
         if not u: return RedirectResponse("/login",303)
         chats=db.scalars(select(Chat).where(Chat.user_id==u.id).order_by(Chat.id.desc()).limit(12)).all()
-        return render(req,"dashboard.html",user=u,chats=chats)
+        providers={
+            "gemini": bool(os.getenv("GEMINI_API_KEY")),
+            "elevenlabs": bool(os.getenv("ELEVENLABS_API_KEY") and (u.elevenlabs_voice_id or os.getenv("ELEVENLABS_VOICE_ID"))),
+            "database": bool(os.getenv("DATABASE_URL")),
+            "google": bool(os.getenv("GOOGLE_CLIENT_ID") and os.getenv("GOOGLE_CLIENT_SECRET")),
+        }
+        return render(req,"dashboard.html",user=u,chats=chats,providers=providers)
 
 @app.get("/chat",response_class=HTMLResponse)
 def chatpage(req:Request,cid:int|None=None):
@@ -125,7 +150,16 @@ def chatpage(req:Request,cid:int|None=None):
         c=db.get(Chat,cid) if cid else None
         if c and c.user_id!=u.id: raise HTTPException(404)
         msgs=db.scalars(select(Message).where(Message.chat_id==c.id).order_by(Message.id)).all() if c else []
-        return render(req,"chat.html",user=u,chat=c,messages=msgs)
+        auto_audio = None
+        if u.auto_speak_responses and msgs and msgs[-1].role == "assistant":
+            audio = speech(
+                msgs[-1].content,
+                voice_id=u.elevenlabs_voice_id or os.getenv("ELEVENLABS_VOICE_ID"),
+                speed=u.speaking_speed or 1.0,
+            )
+            if isinstance(audio, bytes):
+                auto_audio = base64.b64encode(audio).decode("ascii")
+        return render(req,"chat.html",user=u,chat=c,messages=msgs,auto_audio=auto_audio)
 
 @app.post("/chat")
 def send(req:Request,prompt:str=Form(...),cid:str|None=Form(None)):
@@ -138,10 +172,31 @@ def send(req:Request,prompt:str=Form(...),cid:str|None=Form(None)):
         if not u: return RedirectResponse("/login",303)
         c=db.get(Chat,chat_id) if chat_id else None
         if c and c.user_id!=u.id: raise HTTPException(404)
-        if not c: c=Chat(user_id=u.id,title=prompt[:70]); db.add(c); db.commit(); db.refresh(c)
+
+        # Respect the account's conversation-storage choice. With consent off,
+        # answer in this request without writing the prompt or reply to Neon.
+        if not u.consent_save_conversations:
+            existing = db.scalars(
+                select(Message).where(Message.chat_id==c.id).order_by(Message.id).limit(12)
+            ).all() if c else []
+            history = [{"role":m.role,"content":m.content} for m in existing]
+            answer = chat(prompt,history,language=u.preferred_language,style=u.ai_response_style)
+            ephemeral = list(existing) + [
+                {"role":"user","content":prompt},
+                {"role":"assistant","content":answer},
+            ]
+            auto_audio = None
+            if u.auto_speak_responses:
+                audio = speech(answer,voice_id=u.elevenlabs_voice_id or os.getenv("ELEVENLABS_VOICE_ID"),speed=u.speaking_speed or 1.0)
+                if isinstance(audio,bytes):
+                    auto_audio = base64.b64encode(audio).decode("ascii")
+            return render(req,"chat.html",user=u,chat=c,messages=ephemeral,auto_audio=auto_audio)
+
+        if not c:
+            c=Chat(user_id=u.id,title=prompt[:70]); db.add(c); db.commit(); db.refresh(c)
         history=db.scalars(select(Message).where(Message.chat_id==c.id).order_by(Message.id.desc()).limit(12)).all()
         db.add(Message(chat_id=c.id,role="user",content=prompt)); db.commit()
-        answer=chat(prompt,[{"role":m.role,"content":m.content} for m in reversed(history)])
+        answer=chat(prompt,[{"role":m.role,"content":m.content} for m in reversed(history)],language=u.preferred_language,style=u.ai_response_style)
         db.add(Message(chat_id=c.id,role="assistant",content=answer)); db.commit()
         return RedirectResponse(f"/chat?cid={c.id}",303)
 
@@ -164,21 +219,96 @@ async def visionpage_post(req:Request,image:UploadFile=File(...),question:str=Fo
 def settings(req:Request):
     with SessionLocal() as db:
         u=who(req,db)
-        return RedirectResponse("/login",303) if not u else render(req,"settings.html",user=u,saved=False)
+        if not u:
+            return RedirectResponse("/login",303)
+        voices = []
+        api_key = os.getenv("ELEVENLABS_API_KEY")
+        if api_key:
+            try:
+                response = requests.get(
+                    "https://api.elevenlabs.io/v1/voices",
+                    headers={"xi-api-key": api_key},
+                    timeout=8,
+                )
+                response.raise_for_status()
+                voices = [
+                    {"voice_id": voice["voice_id"], "name": voice["name"]}
+                    for voice in response.json().get("voices", [])
+                ]
+            except Exception:
+                voices = []
+        return render(req,"settings.html",user=u,saved=False,voices=voices)
 @app.post("/settings")
-def save_settings(req:Request,theme:str=Form("dark"),accent:str=Form("#39d5ff")):
+def save_settings(
+    req:Request,
+    theme:str=Form("dark"),
+    accent:str=Form("#39d5ff"),
+    preferred_language:str=Form("en"),
+    ai_response_style:str=Form("detailed"),
+    elevenlabs_voice_id:str=Form(""),
+    speaking_speed:float=Form(1.0),
+    auto_speak_responses:bool=Form(False),
+    high_contrast:bool=Form(False),
+    reduce_motion:bool=Form(False),
+    font_scale:float=Form(1.0),
+    consent_save_conversations:bool=Form(False),
+    consent_save_transcripts:bool=Form(False),
+    consent_save_documents:bool=Form(False),
+):
     with SessionLocal() as db:
         u=who(req,db)
         if not u: return RedirectResponse("/login",303)
-        u.theme=theme if theme in ("dark","light") else "dark"
+        u.theme=theme if theme in ("dark","light","system") else "dark"
         u.accent=accent if len(accent)==7 and accent.startswith("#") else "#39d5ff"
+        allowed_languages={"en","ta","hi","ml","te","kn","bn","mr","es","fr","de","ja"}
+        u.preferred_language=preferred_language if preferred_language in allowed_languages else "en"
+        u.ai_response_style=ai_response_style if ai_response_style in ("concise","simple","detailed") else "detailed"
+        u.elevenlabs_voice_id=elevenlabs_voice_id.strip()[:128]
+        u.speaking_speed=max(0.7,min(1.2,speaking_speed))
+        u.auto_speak_responses=auto_speak_responses
+        u.high_contrast=high_contrast
+        u.reduce_motion=reduce_motion
+        u.font_scale=max(0.85,min(1.5,font_scale))
+        u.consent_save_conversations=consent_save_conversations
+        u.consent_save_transcripts=consent_save_transcripts
+        u.consent_save_documents=consent_save_documents
         db.commit()
-        return render(req,"settings.html",user=u,saved=True)
+        voices = []
+        api_key = os.getenv("ELEVENLABS_API_KEY")
+        if api_key:
+            try:
+                response = requests.get("https://api.elevenlabs.io/v1/voices", headers={"xi-api-key": api_key}, timeout=8)
+                response.raise_for_status()
+                voices = [{"voice_id": v["voice_id"], "name": v["name"]} for v in response.json().get("voices", [])]
+            except Exception:
+                voices = []
+        return render(req,"settings.html",user=u,saved=True,voices=voices)
+
+@app.get("/profile",response_class=HTMLResponse)
+def profile(req:Request):
+    with SessionLocal() as db:
+        u=who(req,db)
+        return RedirectResponse("/login",303) if not u else render(req,"profile.html",user=u,saved=False,error=None)
+
+@app.post("/profile",response_class=HTMLResponse)
+def save_profile(req:Request,name:str=Form(...)):
+    with SessionLocal() as db:
+        u=who(req,db)
+        if not u: return RedirectResponse("/login",303)
+        clean_name=name.strip()
+        if not clean_name or len(clean_name)>100:
+            return render(req,"profile.html",user=u,saved=False,error="Enter a name between 1 and 100 characters.")
+        u.name=clean_name
+        db.commit()
+        return render(req,"profile.html",user=u,saved=True,error=None)
 
 @app.post("/speak")
 def speak(req:Request,text:str=Form(...)):
     with SessionLocal() as db:
-        if not who(req,db): raise HTTPException(401)
-    result=speech(text)
+        u=who(req,db)
+        if not u: raise HTTPException(401)
+        voice_id=u.elevenlabs_voice_id or os.getenv("ELEVENLABS_VOICE_ID")
+        speed=u.speaking_speed or 1.0
+    result=speech(text,voice_id=voice_id,speed=speed)
     if isinstance(result,str): return HTMLResponse(result,503)
     return Response(result,media_type="audio/mpeg")
