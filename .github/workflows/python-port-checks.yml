@@ -1,0 +1,27 @@
+name: EVA Python port checks
+
+on:
+  push:
+    branches:
+      - eva-2-ui-python-port
+  pull_request:
+    branches:
+      - main
+      - eva-3.0/parity-with-eva-2.0
+
+jobs:
+  python-and-template-smoke:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install test dependencies
+        run: python -m pip install --upgrade pip jinja2
+      - name: Compile Python modules
+        run: python -m compileall -q app
+      - name: Run route and template smoke tests
+        run: python -m unittest discover -s tests -v
