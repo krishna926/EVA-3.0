@@ -38,3 +38,14 @@ Registration/login, Google OAuth sign-in, signed sessions, EVA 2.0-inspired dash
 
 ## Not yet ported
 Email verification/password reset, browser microphone/live STT/wake word, streaming, advanced memory/tool orchestration, maps, device control, and the remaining document/transcript retention workflows. Browser microphone and live-caption features require browser-side scripting; this build intentionally keeps the interface JavaScript-free. This is a functional foundation, not a finished feature-for-feature migration.
+
+## EVA 2.0 visual port
+
+The `eva-2-ui-python-port` branch ports the EVA 2.0 design system and server-rendered page layouts into the FastAPI/Jinja2 frontend. It keeps Python as the backend and uses HTML forms plus CSS only. The landing page, authentication screen, dashboard shell, preferences/profile, chat, vision, hearing upload, document upload and text-to-speech pages are served by Python templates.
+
+The port is being developed separately from the existing branches. It is not yet a claim of pixel-perfect parity or complete feature parity. See [PORTING_EVA2_UI_STATUS.md](PORTING_EVA2_UI_STATUS.md) for implemented work, remaining pages and zero-JavaScript limitations.
+
+### Server-side workspace support
+- Hearing: upload audio for Gemini transcription; real-time microphone capture/live captions are not available in a zero-JavaScript browser.
+- Documents: upload text-based PDF or TXT files for Gemini analysis.
+- Text to speech: submit text to the configured ElevenLabs voice.
