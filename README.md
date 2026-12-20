@@ -11,7 +11,19 @@ py -3.11 -m venv .venv
 pip install -r requirements.txt
 Copy-Item .env.example .env
 ```
-Set `DATABASE_URL` to the Neon PostgreSQL connection string, plus your own API keys in `.env`. Never commit `.env`.
+
+Set the Neon `DATABASE_URL`, a long random `SESSION_SECRET`, and your Gemini key in `.env`. For Google Sign-In, configure `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, and `GOOGLE_REDIRECT_URI`. Never commit `.env`.
+
+## Google OAuth setup
+
+1. In Google Cloud Console, create or select a project and configure the OAuth consent screen.
+2. Create an OAuth 2.0 Client ID of type **Web application**.
+3. Add your deployed EVA origin to **Authorized JavaScript origins** (for example, `https://your-domain.vercel.app`).
+4. Add the exact callback URL to **Authorized redirect URIs**: `https://your-domain.vercel.app/auth/google/callback`.
+5. Add the three Google OAuth values to Vercel Environment Variables. Keep the client secret private.
+6. The callback route uses OpenID Connect and Authlib's state/nonce handling. Google accounts must return a verified email.
+
+For local development, use `http://127.0.0.1:8000/auth/google/callback` as the redirect URI and set `GOOGLE_REDIRECT_URI` to that exact value in your local `.env`.
 
 ```powershell
 uvicorn app.main:app --reload
@@ -19,12 +31,10 @@ uvicorn app.main:app --reload
 Open http://127.0.0.1:8000
 
 ## Deploy
-This is an ASGI Python app. Railway or Render are straightforward hosts:
-`uvicorn app.main:app --host 0.0.0.0 --port $PORT`
-Vercel is not a conventional persistent ASGI server host; verify its Python runtime/function constraints before choosing it. Neon remains the database.
+This ASGI app is configured for Vercel's Python runtime. Configure all required environment variables before deploying. Neon remains the database.
 
 ## Included
-Registration/login, signed sessions, dashboard, saved conversations, Gemini text chat, Gemini image analysis, optional ElevenLabs speech response, theme/accent preferences.
+Registration/login, Google OAuth sign-in, signed sessions, dashboard, saved conversations, Gemini text chat, Gemini image analysis, optional ElevenLabs speech response, theme/accent preferences.
 
 ## Not yet ported
-Google OAuth, email verification/password reset, browser microphone/live STT/wake word, streaming, advanced memory/tool orchestration, maps, device control and full parity with every previous EVA feature. This is a functional foundation, not a finished feature-for-feature migration.
+Email verification/password reset, browser microphone/live STT/wake word, streaming, advanced memory/tool orchestration, maps, device control and full parity with every previous EVA feature. This is a functional foundation, not a finished feature-for-feature migration.
