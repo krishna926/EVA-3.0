@@ -72,3 +72,51 @@ body{font-family:'DM Sans',Inter,system-ui,sans-serif}
 .chat-message{max-width:84%;margin:13px 0;padding:15px 17px;border:1px solid rgba(148,183,220,.12);border-radius:16px;background:#111f31;white-space:pre-wrap}.chat-message.user{margin-left:auto;border-color:rgba(73,200,255,.2);background:linear-gradient(135deg,rgba(30,115,151,.35),rgba(24,44,68,.85))}.chat-message small{display:block;margin-bottom:7px;color:#7edfff;font-size:9px;font-weight:800;letter-spacing:.15em}.chat-message p{margin:0;color:#eaf5ff;font-size:13px;line-height:1.75;overflow-wrap:anywhere}
 .chat-composer{display:grid;grid-template-columns:1fr auto;gap:12px;margin-top:16px;padding:13px;border:1px solid rgba(148,183,220,.15);border-radius:18px;background:#0d1726}.chat-composer textarea{min-height:52px;max-height:180px;resize:vertical;border:0;background:transparent;outline:none;box-shadow:none}.chat-composer .button-primary{align-self:end;min-width:105px;border:0;cursor:pointer}
 @media(max-width:640px){.chat-window{padding:13px}.chat-message{max-width:96%}.chat-composer{grid-template-columns:1fr}.chat-composer .button-primary{width:100%}.chat-heading h1{font-size:28px}}
+
+
+/* EVA 2.0 authentication screen port — server-rendered, no JavaScript */
+.eva-auth-page{margin:0;min-height:100vh;background:var(--eva-bg,#070b14);color:#edf5ff;font-family:Inter,ui-sans-serif,system-ui,sans-serif}
+.eva-auth-page *{box-sizing:border-box}
+.eva-auth-layout{display:grid;min-height:100vh;grid-template-columns:minmax(0,1.05fr) minmax(420px,.95fr);overflow:hidden;background:#0d1422}
+.eva-auth-visual{position:relative;display:flex;min-height:100vh;flex-direction:column;overflow:hidden;padding:2.5rem;background:radial-gradient(ellipse at 78% 45%,rgba(38,170,220,.18),transparent 42%),linear-gradient(145deg,#0d1a2b,#08111e 70%,#101d2c)}
+.eva-auth-brand{display:inline-flex;align-items:center;gap:13px;width:max-content;color:#fff;text-decoration:none;font-size:19px;font-weight:700;letter-spacing:.22em}
+.eva-auth-story{position:relative;z-index:2;margin:auto 0;padding:3.5rem 0}
+.eva-auth-story .eva-eyebrow,.eva-auth-heading .eva-eyebrow{color:#49c8ff;font-size:10px;font-weight:800;letter-spacing:.2em}
+.eva-auth-story h1{margin:1.25rem 0 0;font-size:clamp(2.5rem,4vw,3.25rem);line-height:1.12;letter-spacing:-.04em;font-weight:650;color:#f1f7ff}
+.eva-gradient-text{background:linear-gradient(100deg,#e7f8ff 5%,#68d8ff 48%,#a5a9ff 95%);-webkit-background-clip:text;background-clip:text;color:transparent}
+.eva-auth-description{max-width:440px;margin-top:1.5rem;color:#cbd8e7;font-size:15px;line-height:1.8}
+.eva-auth-features{display:grid;grid-template-columns:1fr 1fr;gap:12px;max-width:440px;margin-top:2rem}
+.eva-auth-feature{display:flex;align-items:center;gap:.65rem;border:1px solid rgba(180,220,245,.12);border-radius:.8rem;background:rgba(3,12,23,.35);padding:.8rem;font-size:.78rem;color:#d4e3f2;backdrop-filter:blur(10px)}
+.eva-auth-feature span{color:#8beaff}
+.eva-auth-security{position:relative;z-index:2;display:flex;align-items:center;gap:9px;color:#8799af;font-size:12px}
+.eva-auth-security span{color:#83e8f6}
+.eva-auth-art{position:absolute;right:-100px;bottom:8%;width:420px;height:420px;pointer-events:none}
+.eva-auth-ring{position:absolute;inset:0;border:1px solid rgba(93,207,255,.18);border-radius:50%;animation:eva-auth-orbit 32s linear infinite}
+.eva-auth-ring-b{inset:48px;border-color:rgba(153,171,255,.2);animation-direction:reverse;animation-duration:24s}
+.eva-auth-core{position:absolute;inset:125px;display:grid;place-items:center;border:1px solid rgba(105,218,255,.28);border-radius:50%;background:radial-gradient(circle,rgba(51,181,232,.22),rgba(8,19,33,.15) 70%);box-shadow:0 0 90px rgba(44,173,222,.12),inset 0 0 50px rgba(44,173,222,.1)}
+@keyframes eva-auth-orbit{to{transform:rotate(360deg)}}
+.eva-auth-form-side{display:flex;flex-direction:column;justify-content:center;padding:2.5rem clamp(1.5rem,5vw,5rem);background:#070b14}
+.eva-auth-topline{display:flex;align-items:center;justify-content:space-between;margin-bottom:2rem;color:#91a3bb;font-size:12px}
+.eva-auth-back{color:#91a3bb;text-decoration:none}.eva-auth-back:hover{color:#edf5ff}
+.eva-auth-card{width:100%;max-width:440px;margin:0 auto;animation:eva-auth-enter .65s cubic-bezier(.2,.7,.2,1) both}
+@keyframes eva-auth-enter{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:translateY(0)}}
+.eva-auth-heading h2{margin:.55rem 0 .45rem;color:#edf5ff;font-size:30px;line-height:1.2;font-weight:650;letter-spacing:-.035em}
+.eva-auth-heading>p:last-child{margin:0 0 1.6rem;color:#91a3bb;font-size:13px;line-height:1.7}
+.eva-auth-error{margin:0 0 1rem;padding:12px;border:1px solid rgba(251,113,133,.45);border-radius:12px;color:#fb7185;font-size:13px}
+.eva-google-button{display:flex;min-height:48px;align-items:center;justify-content:center;gap:.75rem;border:1px solid rgba(148,183,220,.15);border-radius:.8rem;background:#131f32;color:#edf5ff;text-decoration:none;font-size:.9rem;font-weight:600;transition:border-color .2s,background .2s}
+.eva-google-button:hover{border-color:rgba(73,200,255,.45);background:#182b40}
+.eva-auth-divider{display:flex;align-items:center;gap:12px;margin:1.5rem 0;color:#91a3bb;font-size:10px;letter-spacing:.08em;white-space:nowrap}
+.eva-auth-divider span{height:1px;flex:1;background:rgba(148,183,220,.15)}
+.eva-auth-form{display:grid;gap:16px}
+.eva-auth-form label{display:grid;gap:8px;color:#edf5ff;font-size:13px;font-weight:500}
+.eva-auth-form input{width:100%;min-height:46px;padding:10px 14px;border:1px solid rgba(148,183,220,.18);border-radius:.8rem;background:#131f32;color:#edf5ff;font:14px Inter, sans-serif}
+.eva-auth-form input:focus{outline:2px solid #67e8f9;outline-offset:2px}
+.eva-auth-form .eva-btn-primary{display:flex;min-height:46px;align-items:center;justify-content:center;gap:10px;border:0;border-radius:.8rem;background:linear-gradient(135deg,#49c8ff,#8be4ff);color:#04111d;font-size:14px;font-weight:700;cursor:pointer}
+.eva-auth-form .eva-btn-primary:hover{filter:brightness(1.08)}
+.eva-auth-switch{margin:1.7rem 0 0;text-align:center;color:#91a3bb;font-size:13px}
+.eva-auth-switch a{color:#49c8ff;font-weight:650;text-decoration:none}.eva-auth-switch a:hover{text-decoration:underline}
+.eva-auth-terms{margin:1.5rem 0 0;text-align:center;color:#91a3bb;font-size:11px;line-height:1.8}
+.eva-auth-copyright{margin:2rem 0 0;text-align:center;color:#91a3bb;font-size:11px;line-height:1.7}
+@media(max-width:900px){.eva-auth-layout{grid-template-columns:1fr}.eva-auth-visual{min-height:380px;padding:1.5rem}.eva-auth-story{padding:2rem 0}.eva-auth-art{right:-180px;bottom:-190px;width:340px;height:340px}.eva-auth-core{inset:105px}.eva-auth-ring-b{inset:40px}.eva-auth-form-side{padding:2rem 1.25rem}}
+@media(max-width:520px){.eva-auth-visual{min-height:340px}.eva-auth-feature{font-size:.7rem;padding:.6rem}}
+@media(prefers-reduced-motion:reduce){.eva-auth-ring{animation:none}.eva-auth-card{animation:none}}
