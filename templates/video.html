@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}Video Intelligence{% endblock %}
+{% block content %}
+<div class="chat-layout">
+ <div class="chat-heading"><div><p class="eyebrow">GEMINI VIDEO UNDERSTANDING</p><h1>Video Intelligence<span class="accent">.</span></h1><p class="muted">Upload a video and ask EVA to summarize or explain what happens.</p></div><a class="button-ghost" href="/chat">← Back to EVA</a></div>
+ <section class="panel narrow">
+  {% if error %}<div class="voice-notice">{{ error }}</div>{% endif %}
+  <form class="stack" method="post" enctype="multipart/form-data">
+   <label>Choose video<input type="file" name="video" accept="video/mp4,video/webm,video/quicktime,video/mpeg" required></label>
+   <label>What should EVA do?<textarea name="question" rows="3">Summarize this video. Explain the main events, important details and key takeaways.</textarea></label>
+   <button class="button-primary" type="submit">Analyze video ↗</button>
+  </form>
+  {% if result %}<hr><h2>EVA video summary</h2><p class="answer">{{ result }}</p>{% endif %}
+ </section>
+</div>
+{% endblock %}
