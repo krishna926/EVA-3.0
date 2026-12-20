@@ -6,7 +6,7 @@ from dotenv import load_dotenv
 load_dotenv()
 
 from fastapi import FastAPI, Request, Form, UploadFile, File, HTTPException
-from fastapi.responses import RedirectResponse, HTMLResponse, Response
+from fastapi.responses import RedirectResponse, HTMLResponse, Response, JSONResponse
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 from starlette.middleware.sessions import SessionMiddleware
@@ -15,7 +15,7 @@ from passlib.context import CryptContext
 from authlib.integrations.starlette_client import OAuth
 from .db import Base, engine, SessionLocal
 from .models import User, Chat, Message
-from .ai import chat, vision, speech, transcribe
+from .ai import chat, vision, speech, transcribe, video_analysis
 
 BASE=Path(__file__).resolve().parent.parent
 Base.metadata.create_all(engine)
@@ -159,6 +159,41 @@ async def visionpage_post(req:Request,image:UploadFile=File(...),question:str=Fo
         if len(raw)>8*1024*1024: return render(req,"vision.html",user=u,result=None,error="Image limit is 8 MB.")
         if image.content_type not in ("image/jpeg","image/png","image/webp"): return render(req,"vision.html",user=u,result=None,error="Use JPG, PNG or WEBP.")
         return render(req,"vision.html",user=u,result=vision(raw,image.content_type,question),error=None)
+
+
+@app.post("/api/transcribe")
+async def transcribe_api(req:Request,audio:UploadFile=File(...)):
+    with SessionLocal() as db:
+        if not who(req,db): return JSONResponse({"error":"Please sign in again."},status_code=401)
+    allowed={"audio/webm","audio/ogg","audio/wav","audio/x-wav","audio/mpeg","audio/mp4","audio/aac"}
+    if audio.content_type not in allowed:
+        return JSONResponse({"error":"Unsupported audio format. Please try recording again."},status_code=415)
+    raw=await audio.read()
+    if not raw or len(raw)>15*1024*1024:
+        return JSONResponse({"error":"Recording is empty or exceeds 15 MB."},status_code=413)
+    transcript=transcribe(raw,audio.content_type)
+    if transcript.startswith(("Gemini ","Could not connect")):
+        return JSONResponse({"error":transcript},status_code=502)
+    return JSONResponse({"transcript":transcript})
+
+@app.get("/video",response_class=HTMLResponse)
+def video_page(req:Request):
+    with SessionLocal() as db:
+        u=who(req,db)
+        return RedirectResponse("/login",303) if not u else render(req,"video.html",user=u,result=None,error=None)
+
+@app.post("/video",response_class=HTMLResponse)
+async def video_page_post(req:Request,video:UploadFile=File(...),question:str=Form("Summarize this video and explain its important events.")):
+    with SessionLocal() as db:
+        u=who(req,db)
+        if not u: return RedirectResponse("/login",303)
+        allowed={"video/mp4","video/webm","video/quicktime","video/mpeg"}
+        if video.content_type not in allowed:
+            return render(req,"video.html",user=u,result=None,error="Please upload MP4, WEBM, MOV or MPEG video.")
+        raw=await video.read()
+        if not raw or len(raw)>20*1024*1024:
+            return render(req,"video.html",user=u,result=None,error="Video must be non-empty and no larger than 20 MB.")
+        return render(req,"video.html",user=u,result=video_analysis(raw,video.content_type,question),error=None)
 
 @app.get("/settings",response_class=HTMLResponse)
 def settings(req:Request):
