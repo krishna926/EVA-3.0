@@ -165,3 +165,18 @@ body{font-family:'DM Sans',Inter,system-ui,sans-serif}
 .landing-features h2{margin:12px 0 7px;font:600 19px 'Space Grotesk'}
 .landing-features p{margin:0;color:#91a3bb;font-size:12px;line-height:1.7}
 @media(max-width:720px){.voice-tools{align-items:flex-start;flex-direction:column}.voice-upload{width:100%}.voice-upload button{width:100%}.landing-features{grid-template-columns:1fr}}
+
+/* Hold-to-talk and multimodal tools */
+.voice-control-row{display:flex;align-items:center;gap:15px;flex-wrap:wrap;margin:14px 0}
+.hold-talk{display:flex;align-items:center;gap:12px;min-width:190px;padding:12px 18px;border:1px solid rgba(73,200,255,.35);border-radius:15px;background:linear-gradient(135deg,rgba(24,105,145,.35),rgba(15,27,44,.95));color:#eaf6ff;cursor:pointer;touch-action:none;user-select:none}
+.hold-talk .mic-symbol{display:grid;place-items:center;width:42px;height:42px;border-radius:13px;background:rgba(73,200,255,.15);font-size:20px}
+.hold-talk b,.hold-talk small{display:block;text-align:left}.hold-talk b{font-size:12px}.hold-talk small{margin-top:4px;color:#91a9bd;font-size:10px}
+.hold-talk.recording{border-color:#fb7185;background:rgba(127,29,50,.3);box-shadow:0 0 0 4px rgba(251,113,133,.1)}
+.hold-talk.recording .mic-symbol{background:rgba(251,113,133,.2);animation:mic-pulse 1s infinite}
+@keyframes mic-pulse{50%{box-shadow:0 0 0 8px rgba(251,113,133,.08)}}
+.voice-hint{color:#91a9bd;font-size:11px}
+.chat-tools-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px;margin:14px 0 30px}
+.chat-tool-card{display:grid;grid-template-columns:42px 1fr;column-gap:12px;align-items:center;padding:15px;border:1px solid rgba(148,183,220,.15);border-radius:15px;background:rgba(15,27,44,.7);color:#eaf6ff;text-decoration:none}
+.chat-tool-card>span{grid-row:span 2;display:grid;place-items:center;width:42px;height:42px;border-radius:12px;background:rgba(73,200,255,.12);color:#8beaff;font-size:20px}
+.chat-tool-card b{font-size:12px}.chat-tool-card small{margin-top:4px;color:#91a9bd;font-size:10px}
+@media(max-width:520px){.chat-tools-grid{grid-template-columns:1fr}.hold-talk{width:100%}}
