@@ -102,9 +102,10 @@ async def google_callback(req:Request):
             req.session.clear()
             req.session["uid"]=user.id
         return RedirectResponse("/dashboard",303)
-    except Exception:
-        # Do not expose provider tokens or internal exception details to the browser.
-        return render(req,"auth.html",mode="login",error="Google Sign-In failed. Please try again or use email and password.")
+    except Exception as exc:
+        # Keep OAuth diagnostics in deployment logs; never expose tokens or secrets in the browser.
+        print(f"Google OAuth callback error: {type(exc).__name__}: {str(exc)[:500]}")
+        return render(req,"auth.html",mode="login",error="Google Sign-In could not be completed. Please try again. If it repeats, check the deployment logs for the OAuth error.")
 
 @app.post("/logout")
 def logout(req:Request): req.session.clear(); return RedirectResponse("/",303)
