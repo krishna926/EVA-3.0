@@ -48,6 +48,8 @@
       </div>
       <label class="settings-toggle"><input type="checkbox" name="auto_speak_responses" value="true" {% if user.auto_speak_responses %}checked{% endif %}><span><b>Automatically read EVA responses aloud</b><small>Save this preference for the voice playback workflow.</small></span></label>
       {% if not voices %}<p class="settings-help">To load your available voices, add ELEVENLABS_API_KEY to your server environment. The voice ID above can also be entered manually.</p>{% endif %}
+      <input type="hidden" name="text" value="Hello, I am EVA. This is a test of your selected voice.">
+      <button class="button-ghost" type="submit" formaction="/speak" formmethod="post" formtarget="_blank">Test saved voice ↗</button>
     </section>
 
     <section class="settings-card">
