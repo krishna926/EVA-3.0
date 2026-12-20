@@ -1,6 +1,6 @@
 # EVA — Python-only rebuild
 
-Backend: FastAPI (Python). UI: server-rendered HTML + CSS + Jinja2. Database: Neon PostgreSQL. AI: Gemini. Optional speech: ElevenLabs.
+Backend: FastAPI (Python). UI: server-rendered HTML + CSS + Jinja2. Database: Neon PostgreSQL. AI and speech: Gemini (text, vision, speech-to-text and text-to-speech).
 
 No Django, JavaScript, Node.js, React or Next.js is used in this new application.
 
@@ -34,7 +34,7 @@ Open http://127.0.0.1:8000
 This ASGI app is configured for Vercel's Python runtime. Configure all required environment variables before deploying. Neon remains the database.
 
 ## Included
-Registration/login, Google OAuth sign-in, signed sessions, dashboard, saved conversations, Gemini text chat, Gemini image analysis, optional ElevenLabs speech response, theme/accent preferences.
+Registration/login, Google OAuth sign-in, signed sessions, dashboard, saved conversations, Gemini text chat, Gemini image analysis, Gemini speech-to-text for uploaded recordings, Gemini text-to-speech, theme/accent preferences.
 
 ## Not yet ported
-Email verification/password reset, browser microphone/live STT/wake word, streaming, advanced memory/tool orchestration, maps, device control and full parity with every previous EVA feature. This is a functional foundation, not a finished feature-for-feature migration.
+Email verification/password reset, live microphone streaming, wake word, advanced memory/tool orchestration, maps, device control and full parity with every previous EVA feature. This is a functional foundation, not a finished feature-for-feature migration.
