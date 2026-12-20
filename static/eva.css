@@ -146,3 +146,57 @@ body{font-family:'DM Sans',Inter,system-ui,sans-serif}
 .eva-shell-footer{display:flex;justify-content:space-between;gap:12px;padding:18px 28px;border-top:1px solid var(--line);color:#71849c;font-size:10px}.eva-shell-footer b{color:#c9d9e9}
 @media(max-width:900px){.eva-sidebar{position:relative;width:auto;height:auto;max-height:none;padding:12px 16px;border-right:0;border-bottom:1px solid var(--line)}.eva-sidebar-brand{margin-bottom:10px}.eva-system-card,.eva-sidebar-bottom{display:none}.eva-side-nav{display:flex;gap:5px;overflow-x:auto}.eva-side-nav>p{display:none}.eva-side-nav>a{flex:0 0 auto;min-height:38px}.eva-main-shell{margin-left:0}.eva-topbar{height:62px;padding:0 18px}.eva-main-content{padding:20px 16px}.eva-shell-footer{padding:16px;flex-wrap:wrap}}
 @media(max-width:520px){.eva-side-nav>a{font-size:0;gap:0;padding:9px 13px}.eva-side-nav>a span{font-size:17px}.eva-top-status{display:none}.eva-shell-footer{font-size:9px}}
+
+
+/* EVA account settings and profile */
+.settings-page,.profile-page{max-width:980px;margin:0 auto}
+.settings-intro h1,.profile-page>h1{margin:9px 0 8px;font:600 clamp(30px,4vw,42px)/1.12 'Space Grotesk';letter-spacing:-.04em}
+.settings-stack{display:grid;gap:16px;margin-top:25px}
+.settings-card,.profile-card{padding:24px;border:1px solid rgba(148,183,220,.16);border-radius:20px;background:linear-gradient(145deg,rgba(15,27,44,.92),rgba(9,16,28,.97));box-shadow:0 16px 45px rgba(0,0,0,.12)}
+.settings-card-heading{display:flex;align-items:center;gap:13px;margin-bottom:20px}
+.settings-icon{display:grid;place-items:center;width:44px;height:44px;flex:0 0 44px;border:1px solid rgba(73,200,255,.2);border-radius:14px;background:rgba(73,200,255,.1);color:#8beaff;font-size:20px}
+.settings-icon.violet{border-color:rgba(169,139,255,.25);background:rgba(143,107,255,.13);color:#c5b5ff}
+.settings-icon.green{border-color:rgba(112,235,177,.23);background:rgba(58,205,139,.12);color:#9df0c2}
+.settings-card-heading h2{margin:0;color:#f1f6ff;font:600 19px 'Space Grotesk'}
+.settings-card-heading p{margin:5px 0 0;color:#91a3bb;font-size:12px;line-height:1.6}
+.settings-status{margin-left:auto;padding:6px 9px;border:1px solid rgba(112,235,177,.2);border-radius:999px;color:#9df0c2;font-size:8px;font-weight:800;letter-spacing:.1em}
+.settings-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-bottom:17px}
+.settings-fields label,.profile-form label{display:grid;gap:8px;color:#cbd8e7;font-size:12px;font-weight:600}
+.settings-fields input,.settings-fields select,.profile-form input{width:100%;min-height:44px;padding:10px 13px;border:1px solid rgba(148,183,220,.18);border-radius:11px;background:#0a1422;color:#edf5ff;font:13px 'DM Sans',sans-serif}
+.settings-fields input[type=color]{padding:5px;min-height:44px}
+.settings-fields input:focus,.settings-fields select:focus,.profile-form input:focus{outline:2px solid #67e8f9;outline-offset:2px}
+.settings-fields output,.settings-fields small{color:#91a3bb;font-size:10px}
+.settings-toggle{display:flex;align-items:flex-start;gap:12px;padding:14px 0;border-top:1px solid rgba(255,255,255,.07);cursor:pointer}
+.settings-toggle input{width:17px;height:17px;flex:0 0 17px;margin:2px 0 0;accent-color:#49c8ff}
+.settings-toggle span{display:grid;gap:4px}
+.settings-toggle b{color:#eaf5ff;font-size:12px;font-weight:600}
+.settings-toggle small,.settings-help{color:#91a3bb;font-size:11px;line-height:1.6}
+.settings-help{margin:12px 0 0}
+.settings-actions{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.settings-notice{margin-top:18px;padding:12px 15px;border:1px solid rgba(112,235,177,.25);border-radius:12px;background:rgba(58,205,139,.07);font-size:12px}
+.settings-notice.error{border-color:rgba(251,113,133,.35);background:rgba(251,113,133,.07);color:#fda4af}
+.profile-card{max-width:640px;margin:25px 0}
+.profile-account-meta{margin:0 0 22px}
+.profile-avatar-large{display:grid;place-items:center;width:66px;height:66px;margin-bottom:15px;border:1px solid rgba(73,200,255,.25);border-radius:22px;background:rgba(73,200,255,.12);color:#a5edff;font:700 27px 'Space Grotesk'}
+.profile-account-meta h2{margin:0;color:#f1f6ff;font:600 21px 'Space Grotesk'}
+.profile-account-meta p{margin:5px 0;color:#91a3bb;font-size:12px}
+.profile-account-meta span{color:#7edfff;font-size:9px;font-weight:800;letter-spacing:.15em}
+.profile-form{display:grid;gap:15px;padding-top:20px;border-top:1px solid rgba(255,255,255,.08)}
+.profile-form>small{margin-top:-8px;color:#91a3bb;font-size:10px;line-height:1.5}
+.profile-form input[readonly]{opacity:.7;cursor:not-allowed}
+.profile-form .button-primary{width:max-content;margin-top:5px;border:0;cursor:pointer}
+.settings-notice.success{color:#9df0c2}
+html[data-contrast="true"] body,html[data-contrast="true"] .eva-sidebar,html[data-contrast="true"] .eva-topbar{filter:contrast(1.18)}
+html[data-contrast="true"] .settings-card,html[data-contrast="true"] .profile-card,html[data-contrast="true"] .workspace-card{border-color:rgba(210,235,255,.5)}
+html[data-reduce-motion="true"] *,html[data-reduce-motion="true"] *::before,html[data-reduce-motion="true"] *::after{animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important;transition-duration:.01ms!important}
+html[data-theme="light"] body{background:#f2f6fb;color:#17263a}
+html[data-theme="light"] .eva-sidebar{background:rgba(246,250,255,.97);border-color:#cbd8e6}
+html[data-theme="light"] .eva-sidebar-brand,html[data-theme="light"] .eva-profile-link,html[data-theme="light"] .eva-topbar h1,html[data-theme="light"] .settings-card-heading h2,html[data-theme="light"] .profile-account-meta h2{color:#17263a}
+html[data-theme="light"] .eva-topbar{background:rgba(248,251,255,.94);border-color:#cbd8e6}
+html[data-theme="light"] .eva-main-content{color:#17263a}
+html[data-theme="light"] .settings-card,html[data-theme="light"] .profile-card,html[data-theme="light"] .recent-panel,html[data-theme="light"] .system-panel,html[data-theme="light"] .workspace-card{background:linear-gradient(145deg,#fff,#f5f8fc);border-color:#d2deea;color:#17263a}
+html[data-theme="light"] .settings-card-heading p,html[data-theme="light"] .settings-toggle small,html[data-theme="light"] .settings-help,html[data-theme="light"] .profile-account-meta p{color:#52677e}
+html[data-theme="light"] .settings-toggle b,html[data-theme="light"] .profile-form label{color:#253b52}
+html[data-theme="light"] .settings-fields input,html[data-theme="light"] .settings-fields select,html[data-theme="light"] .profile-form input{background:#fff;border-color:#c4d2e1;color:#17263a}
+html[data-theme="light"] .eva-shell-footer{border-color:#cbd8e6;color:#52677e}
+@media(max-width:650px){.settings-card,.profile-card{padding:18px}.settings-fields{grid-template-columns:1fr}.settings-status{display:none}.settings-actions>*{flex:1}.settings-actions .button-primary{width:100%}}
