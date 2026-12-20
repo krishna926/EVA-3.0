@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}EVA Hearing{% endblock %}
+{% block content %}
+<div class="feature-page">
+  <div class="feature-heading"><p class="eyebrow">AUDIO INTELLIGENCE</p><h1>Follow every conversation<span class="accent">.</span></h1><p class="muted">Upload an audio recording and EVA will turn spoken information into readable text.</p></div>
+  {% if error %}<div class="feature-alert error" role="alert">{{ error }}</div>{% endif %}
+  <section class="feature-card">
+    <div class="feature-card-icon violet">〰</div><h2>Audio transcription</h2><p class="muted">Upload MP3, WAV, M4A, WEBM, OGG or FLAC audio (up to 20 MB).</p>
+    <form method="post" action="/hearing" enctype="multipart/form-data" class="feature-form"><label>Choose audio file<input type="file" name="audio" accept="audio/*" required></label><button class="button-primary" type="submit">Transcribe audio <span>↗</span></button></form>
+  </section>
+  {% if result %}<section class="feature-result"><p class="eyebrow">EVA TRANSCRIPTION</p><h2>Recognized speech</h2><div class="feature-result-text">{{ result }}</div><form method="post" action="/speak" target="_blank"><input type="hidden" name="text" value="{{ result }}"><button class="button-ghost" type="submit">▶ Listen to transcription</button></form></section>{% endif %}
+  <p class="feature-note">Live microphone capture and real-time captions are not enabled in this zero-JavaScript browser build. Uploaded-audio transcription runs on the server.</p>
+</div>
+{% endblock %}
