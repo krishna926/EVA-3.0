@@ -1,1 +1,19 @@
-{% extends "base.html" %}{% block title %}Welcome{% endblock %}{% block content %}<section class="hero"><div class="tag">● SYSTEM READY · PERSONAL AI</div><h1>Intelligence,<br><em>in your hands.</em></h1><p>A personal AI workspace for conversation, visual understanding and voice.</p><a class="btn" href="/register">Create your EVA account →</a><div class="core">EVA</div></section>{% endblock %}
+{% extends "base.html" %}
+{% block title %}Welcome{% endblock %}
+{% block content %}
+<section class="welcome-hero landing-hero">
+  <div class="hero-copy">
+    <div class="eyebrow"><span class="status-dot"></span> PERSONAL AI · GEMINI POWERED</div>
+    <h1>Meet EVA<span class="accent">.</span><br>See more. Hear more. Understand more.</h1>
+    <p>A personal AI companion for conversation, visual understanding and voice. One connected space to ask, explore and create.</p>
+    <div class="hero-actions"><a class="button-primary" href="/register">Get started <span>↗</span></a><a class="button-ghost" href="/login">Sign in</a></div>
+    <div class="hero-capabilities"><span>◉ Image understanding</span><span>〰 Speech recognition</span><span>♫ AI voice</span><span>✧ Multilingual chat</span></div>
+  </div>
+  <div class="hero-visual"><div class="visual-ring ring-a"></div><div class="visual-ring ring-b"></div><div class="visual-core"><div class="core-logo">EVA</div><span>INTELLIGENCE SPACE</span><i></i></div><div class="float-label label-top">✧ One intelligent space</div><div class="float-label label-bottom"><i></i> Powered by Gemini</div></div>
+</section>
+<section class="landing-features">
+  <div><span>01 / CONVERSATION</span><h2>Talk naturally</h2><p>Ask questions, explore ideas and continue conversations with Gemini-powered AI.</p></div>
+  <div><span>02 / VISION</span><h2>Understand images</h2><p>Share a photo and ask EVA to describe details and answer questions about it.</p></div>
+  <div><span>03 / VOICE</span><h2>Speak and listen</h2><p>Convert audio to text and listen to Gemini-generated spoken responses.</p></div>
+</section>
+{% endblock %}
