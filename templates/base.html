@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en" data-theme="{{ user.theme if user and user.theme in ['dark', 'light'] else 'dark' }}" data-contrast="{{ 'true' if user and user.high_contrast else 'false' }}" data-reduce-motion="{{ 'true' if user and user.reduce_motion else 'false' }}" style="--eva-accent: {{ user.accent if user and user.accent else '#49c8ff' }}; font-size: {{ user.font_scale if user and user.font_scale else 1.0 }}rem;">
+<html lang="en" data-theme="{{ user.theme if user and user.theme in ['dark', 'light'] else 'dark' }}" data-contrast="{{ 'high' if user and user.high_contrast else 'normal' }}" data-reduce-motion="{{ 'true' if user and user.reduce_motion else 'false' }}" style="--eva-accent: {{ user.accent if user and user.accent else '#49c8ff' }}; font-size: {{ user.font_scale if user and user.font_scale else 1.0 }}rem;">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#070b14"><title>{% block title %}EVA{% endblock %} · EVA</title>
