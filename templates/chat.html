@@ -4,6 +4,7 @@
 <div class="chat-layout">
   <div class="chat-heading"><div><p class="eyebrow">CONVERSATIONAL INTELLIGENCE</p><h1>Talk to EVA<span class="accent">.</span></h1><p class="muted">Ask questions, explore ideas and get help with your tasks.</p></div><a class="button-ghost" href="/dashboard">← Workspace</a></div>
   <section class="chat-window" aria-label="Conversation">
+    {% if auto_audio %}<div class="chat-auto-audio"><small>EVA VOICE RESPONSE</small><audio controls autoplay src="data:audio/mpeg;base64,{{ auto_audio }}">Your browser does not support audio playback.</audio></div>{% endif %}
     {% for m in messages %}
       <article class="chat-message {{ 'user' if m.role == 'user' else 'assistant' }}"><small>{{ 'YOU' if m.role == 'user' else 'EVA' }}</small><p>{{ m.content }}</p>{% if m.role == "assistant" %}<form method="post" action="/speak" target="_blank"><input type="hidden" name="text" value="{{ m.content }}"><button class="text-link" type="submit">▶ Play voice</button></form>{% endif %}</article>
     {% else %}
