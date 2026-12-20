@@ -75,7 +75,7 @@ def home(req:Request):
 def regpage(req:Request): return render(req,"auth.html",mode="register",error=None)
 @app.post("/register")
 def register(req:Request,email:str=Form(...),name:str=Form(...),password:str=Form(...)):
-    if len(password)<10: return render(req,"auth.html",mode="register",error="Password must be at least 10 characters.")
+    if len(password)<8: return render(req,"auth.html",mode="register",error="Password must be at least 8 characters.")
     with SessionLocal() as db:
         email=email.lower().strip()
         if db.scalar(select(User).where(User.email==email)): return render(req,"auth.html",mode="register",error="Email already registered.")
