@@ -1,5 +1,6 @@
 import os
 import base64
+import io
 import requests
 from pathlib import Path
 from dotenv import load_dotenv
@@ -17,7 +18,7 @@ from passlib.context import CryptContext
 from authlib.integrations.starlette_client import OAuth
 from .db import Base, engine, SessionLocal
 from .models import User, Chat, Message
-from .ai import chat, vision, speech
+from .ai import chat, vision, speech, transcribe_audio, analyze_document
 
 BASE=Path(__file__).resolve().parent.parent
 Base.metadata.create_all(engine)
@@ -214,6 +215,69 @@ async def visionpage_post(req:Request,image:UploadFile=File(...),question:str=Fo
         if len(raw)>8*1024*1024: return render(req,"vision.html",user=u,result=None,error="Image limit is 8 MB.")
         if image.content_type not in ("image/jpeg","image/png","image/webp"): return render(req,"vision.html",user=u,result=None,error="Use JPG, PNG or WEBP.")
         return render(req,"vision.html",user=u,result=vision(raw,image.content_type,question),error=None)
+
+
+@app.get("/hearing",response_class=HTMLResponse)
+def hearing_page(req:Request):
+    with SessionLocal() as db:
+        u=who(req,db)
+        return RedirectResponse("/login",303) if not u else render(req,"hearing.html",user=u,result=None,error=None)
+
+@app.post("/hearing",response_class=HTMLResponse)
+async def hearing_upload(req:Request,audio:UploadFile=File(...)):
+    with SessionLocal() as db:
+        u=who(req,db)
+        if not u: return RedirectResponse("/login",303)
+        raw=await audio.read()
+        allowed={"audio/mpeg","audio/mp3","audio/wav","audio/x-wav","audio/mp4","audio/webm","audio/ogg","audio/flac"}
+        mime=audio.content_type or "application/octet-stream"
+        if not raw: return render(req,"hearing.html",user=u,result=None,error="Choose an audio file first.")
+        if len(raw)>20*1024*1024: return render(req,"hearing.html",user=u,result=None,error="Audio files must be 20 MB or smaller.")
+        if mime not in allowed: return render(req,"hearing.html",user=u,result=None,error="Use MP3, WAV, M4A, WEBM, OGG or FLAC audio.")
+        result=transcribe_audio(raw,mime)
+        return render(req,"hearing.html",user=u,result=result,error=None)
+
+@app.get("/stt")
+@app.get("/captions")
+def hearing_alias(): return RedirectResponse("/hearing",303)
+
+@app.get("/files",response_class=HTMLResponse)
+def files_page(req:Request):
+    with SessionLocal() as db:
+        u=who(req,db)
+        return RedirectResponse("/login",303) if not u else render(req,"files.html",user=u,result=None,error=None)
+
+@app.post("/files",response_class=HTMLResponse)
+async def files_upload(req:Request,document:UploadFile=File(...),question:str=Form("Summarize this document and list its key points.")):
+    with SessionLocal() as db:
+        u=who(req,db)
+        if not u: return RedirectResponse("/login",303)
+        raw=await document.read()
+        if not raw: return render(req,"files.html",user=u,result=None,error="Choose a document first.")
+        if len(raw)>12*1024*1024: return render(req,"files.html",user=u,result=None,error="Documents must be 12 MB or smaller.")
+        filename=(document.filename or "").lower()
+        try:
+            if filename.endswith(".pdf") or document.content_type=="application/pdf":
+                reader=PdfReader(io.BytesIO(raw))
+                extracted="\n".join(page.extract_text() or "" for page in reader.pages)
+            elif filename.endswith(".txt") or document.content_type.startswith("text/"):
+                extracted=raw.decode("utf-8",errors="replace")
+            else:
+                return render(req,"files.html",user=u,result=None,error="For now, upload a PDF or plain-text (.txt) document.")
+            result=analyze_document(extracted,question,u.preferred_language,u.ai_response_style)
+            return render(req,"files.html",user=u,result=result,error=None)
+        except Exception:
+            return render(req,"files.html",user=u,result=None,error="EVA could not read this document. Check that it is a valid PDF or text file.")
+
+@app.get("/describe")
+@app.get("/screen")
+def vision_alias(): return RedirectResponse("/vision",303)
+
+@app.get("/tts",response_class=HTMLResponse)
+def tts_page(req:Request):
+    with SessionLocal() as db:
+        u=who(req,db)
+        return RedirectResponse("/login",303) if not u else render(req,"tts.html",user=u)
 
 @app.get("/settings",response_class=HTMLResponse)
 def settings(req:Request):
