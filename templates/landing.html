@@ -1,1 +1,62 @@
-{% extends "base.html" %}{% block title %}Welcome{% endblock %}{% block content %}<section class="hero"><div class="tag">● SYSTEM READY · PERSONAL AI</div><h1>Intelligence,<br><em>in your hands.</em></h1><p>A personal AI workspace for conversation, visual understanding and voice.</p><a class="btn" href="/register">Create your EVA account →</a><div class="core">EVA</div></section>{% endblock %}
+{% extends "base.html" %}
+{% block title %}EVA — Ear & Visual Assistance{% endblock %}
+{% block content %}
+<div class="eva-landing">
+  <header class="eva-landing-header">
+    <a href="/" class="eva-brand-lockup" aria-label="EVA home">
+      <span class="eva-logo-frame"><svg width="40" height="30" viewBox="0 0 100 64" role="img" aria-label="EVA"><defs><linearGradient id="eva-home-mark" x1="8" y1="8" x2="92" y2="58"><stop stop-color="#65E5F5"/><stop offset=".52" stop-color="#7C9BFF"/><stop offset="1" stop-color="#B28BFF"/></linearGradient></defs><path d="M8 32C20 10 43 8 54 32C65 56 83 54 92 32M8 32C20 54 43 56 54 32C65 8 83 10 92 32" stroke="url(#eva-home-mark)" stroke-width="6" stroke-linecap="round" fill="none"/><circle cx="30" cy="32" r="7" fill="#E6FBFF"/><path d="M62 27V37M67 22V42M72 29V35" stroke="#83E8F6" stroke-width="2.5" stroke-linecap="round"/></svg></span>
+      <span class="eva-home-wordmark">EVA</span>
+    </a>
+    <nav class="eva-landing-nav" aria-label="Main navigation"><a href="#capabilities">Capabilities</a><a href="#how-it-works">How it works</a><a href="#about">About EVA</a><a class="eva-nav-cta" href="/login">Sign in <span>→</span></a></nav>
+  </header>
+  <main>
+    <section class="eva-hero">
+      <div class="eva-hero-glow eva-hero-glow-a"></div><div class="eva-hero-glow eva-hero-glow-b"></div>
+      <div class="eva-home-copy">
+        <div class="eva-hero-kicker"><i></i> GAPX.INDIA <span>·</span> ASSISTIVE INTELLIGENCE</div>
+        <h1>A more accessible way to <span class="eva-gradient-text">experience information.</span></h1>
+        <p>EVA brings visual understanding, hearing assistance and AI-powered tools into one calm, connected workspace — designed to help you see, hear, understand and do more.</p>
+        <div class="eva-home-actions"><a class="eva-btn-primary" href="/login">Get started <span>→</span></a><a class="eva-btn-hero-secondary" href="#capabilities">Explore capabilities <span>⌄</span></a></div>
+        <div class="eva-home-promises"><span>✓ One connected workspace</span><span>✓ Personalised preferences</span></div>
+      </div>
+      <div class="eva-home-product">
+        <div class="eva-product-window"><div class="eva-window-bar"><span></span><span></span><span></span><b>EVA · Your workspace</b><i>•••</i></div>
+          <div class="eva-window-content"><div class="eva-window-sidebar"><div class="active">◉</div><div>〰</div><div>▤</div><div>▧</div></div>
+            <div class="eva-window-main"><div class="eva-window-greeting"><div><small>GOOD DAY</small><b>How can EVA help?</b></div><span class="eva-avatar">E</span></div>
+              <div class="eva-window-feature"><div class="eva-window-image">◎<span>VISION</span></div><div><small>VISUAL UNDERSTANDING</small><b>Understand what you see.</b><span>Describe images and scenes</span></div></div>
+              <div class="eva-mini-grid"><div class="eva-mini-tile tile-pink">〰<b>Hearing</b><small>Speech tools</small></div><div class="eva-mini-tile tile-blue">▤<b>Live captions</b><small>Follow along</small></div></div>
+            </div>
+          </div>
+        </div>
+        <div class="eva-float-chip chip-one"><i></i> Ready to assist</div><div class="eva-float-chip chip-two">✧ AI-powered tools</div>
+      </div>
+      <div class="eva-home-capabilities"><span>◎ Camera understanding</span><span>▣ Screen assistance</span><span>▤ Live captions</span><span>〰 Speech transcription</span></div>
+    </section>
+    <section id="capabilities" class="eva-home-section">
+      <div class="eva-home-section-heading"><p class="eva-eyebrow">CAPABILITIES</p><h2>A thoughtful tool for every moment.</h2><p>Explore dedicated spaces that bring together practical accessibility features without crowding your experience.</p></div>
+      <div class="eva-capability-grid">
+        <article class="eva-feature-card eva-feature-violet"><span>◉</span><h3>Visual understanding</h3><p>Get help understanding images, camera scenes, objects and everyday surroundings.</p></article>
+        <article class="eva-feature-card eva-feature-pink"><span>〰</span><h3>Hearing assistance</h3><p>Follow spoken information with speech transcription and accessible audio tools.</p></article>
+        <article class="eva-feature-card eva-feature-blue"><span>▤</span><h3>Live captions</h3><p>Turn supported speech into readable captions as conversations happen.</p></article>
+        <article class="eva-feature-card eva-feature-cyan"><span>▣</span><h3>Screen assistance</h3><p>Understand on-screen content and make digital experiences easier to navigate.</p></article>
+        <article class="eva-feature-card eva-feature-orange"><span>文</span><h3>Multilingual interaction</h3><p>Communicate with EVA in supported languages and work more naturally.</p></article>
+        <article class="eva-feature-card eva-feature-green"><span>▧</span><h3>Documents workspace</h3><p>Read, dictate, summarize and organize useful information in one place.</p></article>
+        <article class="eva-feature-card eva-feature-pink"><span>▣</span><h3>Media intelligence</h3><p>Work with supported audio and video content through transcripts and summaries.</p></article>
+        <article class="eva-feature-card eva-feature-violet"><span>♫</span><h3>Text to speech</h3><p>Listen to written content with voice output and accessible playback controls.</p></article>
+        <article class="eva-feature-card eva-feature-blue"><span>◇</span><h3>Personal preferences</h3><p>Keep your theme, language and accessibility settings connected to your account.</p></article>
+      </div>
+    </section>
+    <section id="how-it-works" class="eva-home-section">
+      <div class="eva-home-section-heading"><p class="eva-eyebrow">HOW EVA WORKS</p><h2>Three simple ways to make information work for you.</h2><p>Each workspace is designed for a clear task, with tools that work together when you need them.</p></div>
+      <div class="eva-how-grid">
+        <article class="eva-how-card"><div class="eva-product-visual eva-tone-violet"><div class="eva-visual-top">EVA / Vision <b>● LIVE</b></div><div class="eva-vision-scene"><i class="eva-scene-sun"></i><i class="eva-scene-hill hill-a"></i><i class="eva-scene-hill hill-b"></i><span class="eva-scan-frame">◎ Scene detected</span><span class="eva-scene-caption">Visual insight · Objects and surroundings, made clearer.</span></div></div><div class="eva-how-copy"><p class="eva-eyebrow">EVA VISION · 01</p><h3>See what matters</h3><p>Point EVA towards an image, camera scene or screen. Get clear, useful descriptions of the information in front of you.</p></div></article>
+        <article class="eva-how-card"><div class="eva-product-visual eva-tone-pink"><div class="eva-visual-top">EVA / Hearing <b>● LIVE</b></div><div class="eva-hearing-scene"><div class="eva-wave-orb">〰</div><div class="eva-wave-bars"><i style="height:18px"></i><i style="height:65.59991090171849px"></i><i style="height:30.2659728972879px"></i><i style="height:62.43910475173116px"></i><i style="height:41.71744085465319px"></i><i style="height:56.32738140592753px"></i><i style="height:51.59398500449003px"></i><i style="height:47.670581387377595px"></i><i style="height:59.239767113111796px"></i><i style="height:37.043547510269455px"></i><i style="height:64.14707961021873px"></i><i style="height:25.151953239081543px"></i><i style="height:65.99005920684812px"></i><i style="height:23.21455658035566px"></i><i style="height:64.64632539570545px"></i><i style="height:35.23480099306408px"></i><i style="height:60.20510695923477px"></i><i style="height:46.11059231876628px"></i><i style="height:52.9613168559166px"></i><i style="height:55.11973869917859px"></i><i style="height:43.39596893376115px"></i><i style="height:61.66400024800921px"></i><i style="height:32.144236872012364px"></i><i style="height:65.30881434195038px"></i><i style="height:19.953276352793512px"></i><i style="height:65.81215214974051px"></i><i style="height:28.36738877703442px"></i><i style="height:63.140590221456286px"></i></div><div class="eva-transcript"><b>“Your next stop is Central Station.”</b><small>Speech converted into readable text</small></div></div></div><div class="eva-how-copy"><p class="eva-eyebrow">EVA HEARING · 02</p><h3>Follow every conversation</h3><p>Turn supported speech into readable text with transcription and live captions, so important details are easier to follow.</p></div></article>
+        <article class="eva-how-card"><div class="eva-product-visual eva-tone-green"><div class="eva-visual-top">EVA / Workspace <b>● LIVE</b></div><div class="eva-work-scene"><div class="eva-work-sidebar"><i></i><i></i><i></i></div><div class="eva-work-document"><span>YOUR DOCUMENT</span><b>Meeting summary</b><i></i><i></i><i></i><span class="eva-work-pill">Summary ready ✓</span></div><div class="eva-work-assist">✧<b>EVA insight</b><small>Key points organised for you.</small></div></div></div><div class="eva-how-copy"><p class="eva-eyebrow">EVA WORKSPACE · 03</p><h3>Make information usable</h3><p>Bring documents, summaries and voice tools together in a workspace that helps you understand and act on information.</p></div></article>
+      </div>
+      <div class="eva-home-center"><a class="eva-btn-primary" href="/login">Explore your workspace <span>→</span></a></div>
+    </section>
+    <section id="about" class="eva-home-about"><div class="eva-home-about-glow"></div><div class="eva-home-about-inner"><div class="eva-logo-frame"><span>EVA</span></div><p class="eva-eyebrow">YOUR SPACE. YOUR WAY.</p><h2>Make everyday information easier to access.</h2><p>Sign in to open your personal EVA workspace, configure your preferences and explore the tools available to you.</p><a class="eva-btn-primary" href="/login">Get started with EVA <span>→</span></a></div></section>
+  </main>
+  <footer class="eva-home-footer"><p>© 2026 EVA. All Rights Reserved.</p><p>Developed by Hari Krishna &amp; Anubhav Goswami · GAPX.INDIA</p></footer>
+</div>
+{% endblock %}
