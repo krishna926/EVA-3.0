@@ -146,3 +146,22 @@ body{font-family:'DM Sans',Inter,system-ui,sans-serif}
 .eva-shell-footer{display:flex;justify-content:space-between;gap:12px;padding:18px 28px;border-top:1px solid var(--line);color:#71849c;font-size:10px}.eva-shell-footer b{color:#c9d9e9}
 @media(max-width:900px){.eva-sidebar{position:relative;width:auto;height:auto;max-height:none;padding:12px 16px;border-right:0;border-bottom:1px solid var(--line)}.eva-sidebar-brand{margin-bottom:10px}.eva-system-card,.eva-sidebar-bottom{display:none}.eva-side-nav{display:flex;gap:5px;overflow-x:auto}.eva-side-nav>p{display:none}.eva-side-nav>a{flex:0 0 auto;min-height:38px}.eva-main-shell{margin-left:0}.eva-topbar{height:62px;padding:0 18px}.eva-main-content{padding:20px 16px}.eva-shell-footer{padding:16px;flex-wrap:wrap}}
 @media(max-width:520px){.eva-side-nav>a{font-size:0;gap:0;padding:9px 13px}.eva-side-nav>a span{font-size:17px}.eva-top-status{display:none}.eva-shell-footer{font-size:9px}}
+
+/* Restored EVA workspace features: server-rendered voice tools and landing experience */
+.voice-notice{margin:0 0 14px;padding:13px 16px;border:1px solid rgba(73,200,255,.25);border-radius:12px;background:rgba(73,200,255,.08);color:#bfeeff;font-size:12px;line-height:1.6}
+.voice-play{margin-top:10px}
+.voice-play button{padding:0;border:0;background:none;cursor:pointer}
+.voice-tools{display:flex;align-items:center;justify-content:space-between;gap:20px;margin-top:18px;padding:20px;border:1px solid rgba(148,183,220,.15);border-radius:18px;background:linear-gradient(145deg,rgba(15,27,44,.78),rgba(10,17,29,.9))}
+.voice-tools h3{margin:7px 0 4px;font:600 18px 'Space Grotesk'}
+.voice-tools .muted{margin:0;max-width:420px}
+.voice-upload{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.voice-file{display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border:1px solid rgba(210,224,255,.23);border-radius:12px;color:#d9edff;font-size:12px;cursor:pointer}
+.voice-file input{max-width:190px;padding-left:8px;border:0;background:transparent;color:#91a3bb;font-size:11px}
+.voice-upload button{cursor:pointer}
+.landing-hero{margin-top:22px}
+.landing-features{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin:22px 0 45px}
+.landing-features>div{padding:22px;border:1px solid rgba(148,183,220,.15);border-radius:18px;background:linear-gradient(145deg,rgba(15,27,44,.78),rgba(10,17,29,.9))}
+.landing-features span{color:#79dcff;font-size:9px;font-weight:800;letter-spacing:.16em}
+.landing-features h2{margin:12px 0 7px;font:600 19px 'Space Grotesk'}
+.landing-features p{margin:0;color:#91a3bb;font-size:12px;line-height:1.7}
+@media(max-width:720px){.voice-tools{align-items:flex-start;flex-direction:column}.voice-upload{width:100%}.voice-upload button{width:100%}.landing-features{grid-template-columns:1fr}}
