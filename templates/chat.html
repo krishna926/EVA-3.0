@@ -1,1 +1,19 @@
-{% extends "base.html" %}{% block title %}Chat{% endblock %}{% block content %}<div class="tag">EVA INTELLIGENCE</div><h1>Conversation</h1><section class="panel">{% for m in messages %}<article class="message"><small>{{m.role|upper}}</small><p>{{m.content}}</p>{% if m.role=="assistant" %}<form method="post" action="/speak" target="_blank"><input type="hidden" name="text" value="{{m.content}}"><button class="link">Play voice</button></form>{% endif %}</article>{% else %}<p class="muted">Start a conversation with EVA.</p>{% endfor %}<form class="stack composer" method="post" action="/chat"><input type="hidden" name="cid" value="{{chat.id if chat else ''}}"><textarea name="prompt" rows="3" placeholder="Message EVA…" required></textarea><button class="btn">Send ↗</button></form></section>{% endblock %}
+{% extends "base.html" %}
+{% block title %}AI Assistant{% endblock %}
+{% block content %}
+<div class="chat-layout">
+  <div class="chat-heading"><div><p class="eyebrow">CONVERSATIONAL INTELLIGENCE</p><h1>Talk to EVA<span class="accent">.</span></h1><p class="muted">Ask questions, explore ideas and get help with your tasks.</p></div><a class="button-ghost" href="/dashboard">← Workspace</a></div>
+  <section class="chat-window" aria-label="Conversation">
+    {% for m in messages %}
+      <article class="chat-message {{ 'user' if m.role == 'user' else 'assistant' }}"><small>{{ 'YOU' if m.role == 'user' else 'EVA' }}</small><p>{{ m.content }}</p>{% if m.role == "assistant" %}<form method="post" action="/speak" target="_blank"><input type="hidden" name="text" value="{{ m.content }}"><button class="text-link" type="submit">▶ Play voice</button></form>{% endif %}</article>
+    {% else %}
+      <div class="chat-empty"><div class="chat-empty-mark">EVA</div><h2>How can I help you today?</h2><p>Start with a question, ask for an explanation, or tell EVA what you want to work on.</p></div>
+    {% endfor %}
+  </section>
+  <form class="chat-composer" method="post" action="/chat">
+    <input type="hidden" name="cid" value="{{ chat.id if chat else '' }}">
+    <textarea name="prompt" rows="2" placeholder="Message EVA…" required aria-label="Message EVA"></textarea>
+    <button class="button-primary" type="submit">Send ↗</button>
+  </form>
+</div>
+{% endblock %}
