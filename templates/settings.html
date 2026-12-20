@@ -77,6 +77,7 @@
       <label class="settings-toggle"><input type="checkbox" name="consent_save_conversations" value="true" {% if user.consent_save_conversations %}checked{% endif %}><span><b>Save AI conversation history</b><small>Allow conversations to be stored in your account.</small></span></label>
       <label class="settings-toggle"><input type="checkbox" name="consent_save_transcripts" value="true" {% if user.consent_save_transcripts %}checked{% endif %}><span><b>Save caption &amp; speech-to-text transcripts</b><small>Allow speech transcripts to be stored in your account.</small></span></label>
       <label class="settings-toggle"><input type="checkbox" name="consent_save_documents" value="true" {% if user.consent_save_documents %}checked{% endif %}><span><b>Save extracted document text</b><small>Allow extracted document text to be stored in your account.</small></span></label>
+      <p class="settings-help">Conversation storage consent is enforced by EVA. Transcript and document consent are saved to your account and will apply when those workspaces are connected.</p>
     </section>
     <div class="settings-actions"><button class="button-primary" type="submit">Save preferences <span>↗</span></button><a class="button-ghost" href="/dashboard">Cancel</a></div>
   </form>
