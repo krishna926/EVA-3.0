@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en" data-theme="{{ user.theme if user and user.theme else 'dark' }}">
+<html lang="en" data-theme="{{ user.theme if user and user.theme in ['dark', 'light'] else 'dark' }}" data-contrast="{{ 'true' if user and user.high_contrast else 'false' }}" data-reduce-motion="{{ 'true' if user and user.reduce_motion else 'false' }}" style="--eva-accent: {{ user.accent if user and user.accent else '#49c8ff' }}; font-size: {{ user.font_scale if user and user.font_scale else 1.0 }}rem;">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#070b14"><title>{% block title %}EVA{% endblock %} · EVA</title>
@@ -21,10 +21,10 @@
     <p>INTELLIGENCE</p><a href="/vision" {% if request.url.path == '/vision' %}aria-current="page"{% endif %}><span>◉</span>EVA Vision</a><a href="/chat" {% if request.url.path == '/chat' %}aria-current="page"{% endif %}><span>✧</span>AI Assistant</a><a href="/vision"><span>▧</span>Image description</a><a href="/vision"><span>▣</span>Screen reader</a>
     <p>WORKSPACE</p><a href="/vision"><span>▤</span>Documents</a><a href="/vision"><span>♬</span>Speech to text</a><a href="/vision"><span>▥</span>Live captions</a><a href="/settings"><span>◖</span>Text to speech</a>
   </nav>
-  <div class="eva-sidebar-bottom"><a href="/settings" {% if request.url.path == '/settings' %}aria-current="page"{% endif %}><span>⚙</span>Settings &amp; preferences</a><a class="eva-profile-link" href="/settings"><span class="eva-user-avatar">{{ user.name[:1]|upper }}</span><span><b>{{ user.name }}</b><small>Personal account</small></span><i>›</i></a><form action="/logout" method="post"><button type="submit">Sign out ↗</button></form></div>
+  <div class="eva-sidebar-bottom"><a href="/settings" {% if request.url.path == '/settings' %}aria-current="page"{% endif %}><span>⚙</span>Settings &amp; preferences</a><a class="eva-profile-link" href="/profile"><span class="eva-user-avatar">{{ user.name[:1]|upper }}</span><span><b>{{ user.name }}</b><small>Personal account</small></span><i>›</i></a><form action="/logout" method="post"><button type="submit">Sign out ↗</button></form></div>
 </aside>
 <div class="eva-main-shell">
-<header class="eva-topbar"><div><p>PERSONAL AI PLATFORM</p><h1>{% if request.url.path == '/dashboard' %}Dashboard{% elif request.url.path == '/chat' %}AI Assistant{% elif request.url.path == '/vision' %}EVA Vision{% elif request.url.path == '/settings' %}Settings &amp; preferences{% else %}EVA Workspace{% endif %}</h1></div><div class="eva-top-actions"><span class="eva-top-status"><i></i> SYSTEM ONLINE</span><a href="/settings" aria-label="Settings">⚙</a><a href="/settings" class="eva-top-avatar">{{ user.name[:1]|upper }}</a></div></header>
+<header class="eva-topbar"><div><p>PERSONAL AI PLATFORM</p><h1>{% if request.url.path == '/dashboard' %}Dashboard{% elif request.url.path == '/chat' %}AI Assistant{% elif request.url.path == '/vision' %}EVA Vision{% elif request.url.path == '/settings' %}Settings &amp; preferences{% else %}EVA Workspace{% endif %}</h1></div><div class="eva-top-actions"><span class="eva-top-status"><i></i> SYSTEM ONLINE</span><a href="/settings" aria-label="Settings">⚙</a><a href="/profile" class="eva-top-avatar">{{ user.name[:1]|upper }}</a></div></header>
 <main id="main-content" class="eva-main-content">{% block content %}{% endblock %}</main>
 <footer class="eva-shell-footer"><span><b>EVA</b> · GAPX.INDIA</span><span>© 2026 EVA · Hari Krishna &amp; Anubhav Goswami</span></footer>
 </div>
