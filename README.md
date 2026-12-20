@@ -34,7 +34,7 @@ Open http://127.0.0.1:8000
 This ASGI app is configured for Vercel's Python runtime. Configure all required environment variables before deploying. Neon remains the database.
 
 ## Included
-Registration/login, Google OAuth sign-in, signed sessions, dashboard, saved conversations, Gemini text chat, Gemini image analysis, optional ElevenLabs speech response, theme/accent preferences.
+Registration/login, Google OAuth sign-in, signed sessions, EVA 2.0-inspired dashboard and workspace shell, account profile, saved conversations (with an opt-out), Gemini text chat with per-account language and response style, Gemini image analysis, ElevenLabs voice selection and playback, and account-scoped theme, accent, text-size and accessibility preferences.
 
 ## Not yet ported
-Email verification/password reset, browser microphone/live STT/wake word, streaming, advanced memory/tool orchestration, maps, device control and full parity with every previous EVA feature. This is a functional foundation, not a finished feature-for-feature migration.
+Email verification/password reset, browser microphone/live STT/wake word, streaming, advanced memory/tool orchestration, maps, device control, and the remaining document/transcript retention workflows. Browser microphone and live-caption features require browser-side scripting; this build intentionally keeps the interface JavaScript-free. This is a functional foundation, not a finished feature-for-feature migration.
