@@ -15,7 +15,7 @@ from passlib.context import CryptContext
 from authlib.integrations.starlette_client import OAuth
 from .db import Base, engine, SessionLocal
 from .models import User, Chat, Message
-from .ai import chat, vision, speech
+from .ai import chat, vision, speech, transcribe
 
 BASE=Path(__file__).resolve().parent.parent
 Base.metadata.create_all(engine)
@@ -175,10 +175,30 @@ def save_settings(req:Request,theme:str=Form("dark"),accent:str=Form("#39d5ff"))
         db.commit()
         return render(req,"settings.html",user=u,saved=True)
 
+@app.post("/transcribe",response_class=HTMLResponse)
+async def transcribe_audio(req:Request,audio:UploadFile=File(...),cid:str|None=Form(None)):
+    raw_cid=(cid or "").strip()
+    chat_id=int(raw_cid) if raw_cid.isdigit() and int(raw_cid)>0 else None
+    with SessionLocal() as db:
+        u=who(req,db)
+        if not u: return RedirectResponse("/login",303)
+        c=db.get(Chat,chat_id) if chat_id else None
+        if c and c.user_id!=u.id: raise HTTPException(404)
+        allowed={"audio/mpeg","audio/mp3","audio/wav","audio/x-wav","audio/webm","audio/ogg","audio/mp4","audio/aac","audio/flac"}
+        if audio.content_type not in allowed:
+            return render(req,"chat.html",user=u,chat=c,messages=[],transcribed_text="",notice="Please upload an MP3, WAV, WEBM, OGG, M4A or AAC audio recording.")
+        raw=await audio.read()
+        if not raw or len(raw)>15*1024*1024:
+            return render(req,"chat.html",user=u,chat=c,messages=[],transcribed_text="",notice="Audio must be non-empty and no larger than 15 MB.")
+        transcript=transcribe(raw,audio.content_type)
+        msgs=db.scalars(select(Message).where(Message.chat_id==c.id).order_by(Message.id)).all() if c else []
+        failed=transcript.startswith("Gemini ") or transcript.startswith("Could not connect")
+        return render(req,"chat.html",user=u,chat=c,messages=msgs,transcribed_text="" if failed else transcript,notice=transcript if failed else "Transcription ready. Review the text and press Send.")
+
 @app.post("/speak")
 def speak(req:Request,text:str=Form(...)):
     with SessionLocal() as db:
         if not who(req,db): raise HTTPException(401)
-    result=speech(text)
-    if isinstance(result,str): return HTMLResponse(result,503)
-    return Response(result,media_type="audio/mpeg")
+    audio,error=speech(text)
+    if error: return HTMLResponse(error,503)
+    return Response(audio,media_type="audio/wav",headers={"Content-Disposition":"inline; filename=eva-response.wav"})
