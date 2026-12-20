@@ -6,7 +6,7 @@
 <title>{% if mode == "register" %}Create your account{% else %}Sign in{% endif %} · EVA</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/static/eva.css">
+<link rel="stylesheet" href="/static/eva.css"><link rel="stylesheet" href="/static/eva2-ui.css">
 </head>
 <body class="eva-auth-page">
 <div class="eva-auth-layout">
@@ -52,7 +52,7 @@
       <form method="post" action="/{{ mode }}" class="eva-auth-form">
         {% if mode == "register" %}<label>Full name<input name="name" type="text" required autocomplete="name" placeholder="Your full name"></label>{% endif %}
         <label>Gmail or email address<input name="email" type="email" required autocomplete="email" placeholder="you@example.com"></label>
-        <label>Password<input name="password" type="password" required minlength="{{ 10 if mode == 'register' else 1 }}" autocomplete="{{ 'new-password' if mode == 'register' else 'current-password' }}" placeholder="At least 8 characters"></label>
+        <label>Password<input name="password" type="password" required minlength="{{ 8 if mode == 'register' else 1 }}" autocomplete="{{ 'new-password' if mode == 'register' else 'current-password' }}" placeholder="At least 8 characters"></label>
         <button type="submit" class="eva-btn-primary">{% if mode == "register" %}Create account <span>→</span>{% else %}Sign in <span>→</span>{% endif %}</button>
       </form>
       <p class="eva-auth-switch">{% if mode == "register" %}Already have an account? <a href="/login">Sign in</a>{% else %}New to EVA? <a href="/register">Create an account</a>{% endif %}</p>
