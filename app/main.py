@@ -1,6 +1,10 @@
 import os
 from pathlib import Path
 from dotenv import load_dotenv
+
+# Load local .env before modules read environment variables.
+load_dotenv()
+
 from fastapi import FastAPI, Request, Form, UploadFile, File, HTTPException
 from fastapi.responses import RedirectResponse, HTMLResponse, Response
 from fastapi.staticfiles import StaticFiles
@@ -8,11 +12,11 @@ from fastapi.templating import Jinja2Templates
 from starlette.middleware.sessions import SessionMiddleware
 from sqlalchemy import select
 from passlib.context import CryptContext
+from authlib.integrations.starlette_client import OAuth
 from .db import Base, engine, SessionLocal
 from .models import User, Chat, Message
 from .ai import chat, vision, speech
 
-load_dotenv()
 BASE=Path(__file__).resolve().parent.parent
 Base.metadata.create_all(engine)
 app=FastAPI(title="EVA")
@@ -20,6 +24,16 @@ app.add_middleware(SessionMiddleware, secret_key=os.getenv("SESSION_SECRET","CHA
 app.mount("/static",StaticFiles(directory=BASE/"static"),name="static")
 tpl=Jinja2Templates(directory=BASE/"templates")
 pwd=CryptContext(schemes=["bcrypt"],deprecated="auto")
+
+# OAuth uses the signed Starlette session for state/nonce protection.
+oauth=OAuth()
+oauth.register(
+    name="google",
+    server_metadata_url="https://accounts.google.com/.well-known/openid-configuration",
+    client_id=os.getenv("GOOGLE_CLIENT_ID"),
+    client_secret=os.getenv("GOOGLE_CLIENT_SECRET"),
+    client_kwargs={"scope":"openid email profile"},
+)
 
 def dbdep():
     db=SessionLocal()
@@ -58,6 +72,40 @@ def login(req:Request,email:str=Form(...),password:str=Form(...)):
         if not u or not pwd.verify(password,u.password_hash): return render(req,"auth.html",mode="login",error="Incorrect email or password.")
         req.session["uid"]=u.id
     return RedirectResponse("/dashboard",303)
+
+@app.get("/auth/google")
+async def google_login(req:Request):
+    if not os.getenv("GOOGLE_CLIENT_ID") or not os.getenv("GOOGLE_CLIENT_SECRET"):
+        return render(req,"auth.html",mode="login",error="Google Sign-In is not configured yet. Please use email and password.")
+    redirect_uri=os.getenv("GOOGLE_REDIRECT_URI") or str(req.url_for("google_callback"))
+    return await oauth.google.authorize_redirect(req,redirect_uri)
+
+@app.get("/auth/google/callback",name="google_callback")
+async def google_callback(req:Request):
+    try:
+        token=await oauth.google.authorize_access_token(req)
+        profile=token.get("userinfo")
+        if not profile:
+            profile=await oauth.google.userinfo(token=token)
+        email=(profile.get("email") or "").lower().strip()
+        if not email or not profile.get("email_verified"):
+            return render(req,"auth.html",mode="login",error="Google did not provide a verified email address.")
+        name=(profile.get("name") or email.split("@")[0]).strip()[:100]
+        with SessionLocal() as db:
+            user=db.scalar(select(User).where(User.email==email))
+            if not user:
+                # Random password hash prevents password login unless the user later sets one.
+                user=User(email=email,name=name,password_hash=pwd.hash(os.urandom(32).hex()))
+                db.add(user)
+                db.commit()
+                db.refresh(user)
+            req.session.clear()
+            req.session["uid"]=user.id
+        return RedirectResponse("/dashboard",303)
+    except Exception:
+        # Do not expose provider tokens or internal exception details to the browser.
+        return render(req,"auth.html",mode="login",error="Google Sign-In failed. Please try again or use email and password.")
+
 @app.post("/logout")
 def logout(req:Request): req.session.clear(); return RedirectResponse("/",303)
 
