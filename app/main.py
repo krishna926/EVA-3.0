@@ -134,7 +134,13 @@ def dashboard(req:Request):
         u=who(req,db)
         if not u: return RedirectResponse("/login",303)
         chats=db.scalars(select(Chat).where(Chat.user_id==u.id).order_by(Chat.id.desc()).limit(12)).all()
-        return render(req,"dashboard.html",user=u,chats=chats)
+        providers={
+            "gemini": bool(os.getenv("GEMINI_API_KEY")),
+            "elevenlabs": bool(os.getenv("ELEVENLABS_API_KEY") and (u.elevenlabs_voice_id or os.getenv("ELEVENLABS_VOICE_ID"))),
+            "database": bool(os.getenv("DATABASE_URL")),
+            "google": bool(os.getenv("GOOGLE_CLIENT_ID") and os.getenv("GOOGLE_CLIENT_SECRET")),
+        }
+        return render(req,"dashboard.html",user=u,chats=chats,providers=providers)
 
 @app.get("/chat",response_class=HTMLResponse)
 def chatpage(req:Request,cid:int|None=None):
