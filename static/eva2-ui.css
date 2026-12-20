@@ -194,3 +194,5 @@ html[data-theme="light"] .feature-form label{color:#253b52}
 html[data-theme="light"] .feature-form input[type=file],html[data-theme="light"] .feature-form textarea{background:#fff;border-color:#c4d2e1;color:#17263a}
 html[data-theme="light"] .feature-result-text{background:#f7faff;border-color:#d2deea;color:#17263a}
 @media(max-width:640px){.feature-card,.feature-result{padding:18px}.feature-form .button-primary{width:100%}}
+
+.page-content:has(.eva-landing){padding:0}.eva-landing-header{padding:0 0}
