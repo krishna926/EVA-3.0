@@ -1,4 +1,5 @@
 import os
+import base64
 import requests
 from pathlib import Path
 from dotenv import load_dotenv
@@ -143,7 +144,16 @@ def chatpage(req:Request,cid:int|None=None):
         c=db.get(Chat,cid) if cid else None
         if c and c.user_id!=u.id: raise HTTPException(404)
         msgs=db.scalars(select(Message).where(Message.chat_id==c.id).order_by(Message.id)).all() if c else []
-        return render(req,"chat.html",user=u,chat=c,messages=msgs)
+        auto_audio = None
+        if u.auto_speak_responses and msgs and msgs[-1].role == "assistant":
+            audio = speech(
+                msgs[-1].content,
+                voice_id=u.elevenlabs_voice_id or os.getenv("ELEVENLABS_VOICE_ID"),
+                speed=u.speaking_speed or 1.0,
+            )
+            if isinstance(audio, bytes):
+                auto_audio = base64.b64encode(audio).decode("ascii")
+        return render(req,"chat.html",user=u,chat=c,messages=msgs,auto_audio=auto_audio)
 
 @app.post("/chat")
 def send(req:Request,prompt:str=Form(...),cid:str|None=Form(None)):
