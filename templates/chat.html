@@ -110,26 +110,6 @@
  let liveRecognition=null,liveActive=false,liveSpeaking=false,liveThinking=false,liveCid=document.querySelector('#eva-chat-form input[name="cid"]')?.value||'';
  const SpeechRecognition=window.SpeechRecognition||window.webkitSpeechRecognition;
  function liveState(text){if(liveStatus)liveStatus.textContent=text;}
- // Give immediate audible feedback while Gemini prepares the full answer.
- // Browser speech is local and does not wait for an API call.
- let progressUtterance=null;
- function announceThinking(){
-   liveState('I heard you. EVA is preparing your answer…');
-   if(!('speechSynthesis' in window)||!('SpeechSynthesisUtterance' in window))return;
-   try{
-     window.speechSynthesis.cancel();
-     progressUtterance=new SpeechSynthesisUtterance('I heard you. I am preparing your answer now.');
-     progressUtterance.lang='en-IN';
-     progressUtterance.rate=1;
-     window.speechSynthesis.speak(progressUtterance);
-   }catch(_){}
- }
- function stopThinkingAnnouncement(){
-   if(progressUtterance&&'speechSynthesis' in window){
-     try{window.speechSynthesis.cancel();}catch(_){}
-   }
-   progressUtterance=null;
- }
  function appendLiveMessage(role,text){
    const windowEl=document.querySelector('.chat-window');
    const empty=windowEl?.querySelector('.chat-empty');if(empty)empty.remove();
@@ -144,22 +124,35 @@
    catch(error){if(error.name!=='InvalidStateError')liveState('Could not start microphone: '+error.message);}
  }
  async function speakLive(text){
-   stopThinkingAnnouncement();
-   if(typeof window.EVAReadAloud==='function'){
+   // Start local browser speech as soon as the Gemini text answer arrives.
+   // This removes the extra Gemini TTS network round trip from live turn-taking.
+   if('speechSynthesis' in window && 'SpeechSynthesisUtterance' in window){
      liveSpeaking=true;
      liveState('EVA is speaking…');
+     try{
+       window.speechSynthesis.cancel();
+       const utterance=new SpeechSynthesisUtterance(text);
+       utterance.lang='en-IN';
+       utterance.rate=1.04;
+       utterance.onend=()=>{liveSpeaking=false;if(liveActive){liveState('Listening… speak naturally.');startRecognition();}};
+       utterance.onerror=()=>{liveSpeaking=false;if(liveActive){liveState('Listening… speak naturally.');startRecognition();}};
+       window.speechSynthesis.speak(utterance);
+       return;
+     }catch(_){liveSpeaking=false;}
+   }
+   if(typeof window.EVAReadAloud==='function'){
+     liveSpeaking=true;liveState('EVA is preparing Gemini voice…');
      await window.EVAReadAloud(text);
      liveSpeaking=false;
      if(liveActive){liveState('Listening… speak naturally.');startRecognition();}
      return;
    }
-   liveSpeaking=false;
-   liveState('EVA replied in text. Gemini voice playback is unavailable on this page.');
+   liveState('EVA replied in text. Voice playback is unavailable in this browser.');
    if(liveActive)startRecognition();
  }
  
  async function sendLive(text){
-   appendLiveMessage('user',text);liveThinking=true;announceThinking();
+   appendLiveMessage('user',text);liveThinking=true;liveState('EVA is thinking…');
    try{
      const response=await fetch('/api/chat',{method:'POST',headers:{'Content-Type':'application/json'},credentials:'same-origin',body:JSON.stringify({prompt:text,cid:liveCid})});
      const data=await response.json();if(!response.ok)throw new Error(data.error||'EVA could not respond.');
@@ -167,7 +160,7 @@
      liveThinking=false;liveCid=String(data.cid);const cidInput=chatForm?.querySelector('input[name="cid"]');if(cidInput)cidInput.value=liveCid;
      const url=new URL(window.location.href);url.searchParams.set('cid',liveCid);history.replaceState({},'',url);
      appendLiveMessage('assistant',data.answer);await speakLive(data.answer);
-   }catch(error){stopThinkingAnnouncement();liveThinking=false;liveState(error.message||'Live conversation failed.');if(liveActive)startRecognition();}
+   }catch(error){liveThinking=false;liveState(error.message||'Live conversation failed.');if(liveActive)startRecognition();}
  }
  if(liveStart&&liveStop){
    if(!SpeechRecognition){liveStart.disabled=true;liveState('Live speech recognition is not supported in this browser. Try Chrome or Edge; text chat remains available.');}
