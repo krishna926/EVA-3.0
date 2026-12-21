@@ -61,7 +61,7 @@
          const result=await response.json();
          if(!response.ok)throw new Error(result.error||'Transcription failed.');
          const spoken=(result.transcript||'').trim();
-         const command=spoken.toLowerCase().replace(/[.!?,]/g,'').replace(/\\s+/g,' ').trim();
+         const command=spoken.toLowerCase().replace(/[.!?,]/g,'').replace(/\s+/g,' ').trim();
          const routes=[
            [/^(open|go to|show) (the )?(dashboard|home)$/, '/dashboard'],
            [/^(open|go to|show) (the )?(vision|eva vision|image analysis)$/, '/vision'],
@@ -137,7 +137,7 @@
    if(liveActive)startRecognition();
  }
  
- function sendLive(text){
+ async function sendLive(text){
    appendLiveMessage('user',text);liveThinking=true;liveState('EVA is thinking…');
    try{
      const response=await fetch('/api/chat',{method:'POST',headers:{'Content-Type':'application/json'},credentials:'same-origin',body:JSON.stringify({prompt:text,cid:liveCid})});
