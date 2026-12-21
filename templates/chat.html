@@ -87,7 +87,7 @@
            const accent=document.createElement('input');accent.type='hidden';accent.name='accent';accent.value='{{ user.accent or "#39d5ff" }}';form.appendChild(accent);
            document.body.appendChild(form);setStatus('Enabling light mode…');form.submit();return;
          }
-         prompt.value=(prompt.value?prompt.value+' ':'')+spoken;prompt.focus();setStatus('Voice captured. Press Send to ask EVA.');
+         prompt.value=spoken;setStatus('Sending your voice message to EVA…');if(chatForm)chatForm.requestSubmit();else prompt.form?.requestSubmit();
        }catch(err){setStatus(err.message||'Could not transcribe audio.');}
        finally{button.disabled=false;active=false;recorder=null;stream=null;}
      };
