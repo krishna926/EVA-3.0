@@ -85,7 +85,7 @@ async def google_login(req:Request):
     if not os.getenv("GOOGLE_CLIENT_ID") or not os.getenv("GOOGLE_CLIENT_SECRET"):
         return render(req,"auth.html",mode="login",error="Google Sign-In is not configured yet. Please use email and password.")
     redirect_uri=os.getenv("GOOGLE_REDIRECT_URI") or str(req.url_for("google_callback"))
-    return await oauth.google.authorize_redirect(req,redirect_uri)
+    return await oauth.google.authorize_redirect(req,redirect_uri,prompt="select_account")
 
 @app.get("/auth/google/callback",name="google_callback")
 async def google_callback(req:Request):
@@ -112,7 +112,7 @@ async def google_callback(req:Request):
     except Exception as exc:
         # Keep OAuth diagnostics in deployment logs; never expose tokens or secrets in the browser.
         print(f"Google OAuth callback error: {type(exc).__name__}: {str(exc)[:500]}")
-        return render(req,"auth.html",mode="login",error="Google Sign-In could not be completed. Please try again. If it repeats, check the deployment logs for the OAuth error.")
+        return render(req,"auth.html",mode="login",error="Google sign-in could not be completed on this attempt. Please try again once. If it repeats, check the Vercel function log for the exact OAuth error.")
 
 @app.post("/logout")
 def logout(req:Request): req.session.clear(); return RedirectResponse("/",303)
