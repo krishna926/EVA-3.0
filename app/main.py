@@ -1,4 +1,4 @@
-import os
+import os, base64
 from pathlib import Path
 from dotenv import load_dotenv
 
@@ -15,7 +15,7 @@ from passlib.context import CryptContext
 from authlib.integrations.starlette_client import OAuth
 from .db import Base, engine, SessionLocal
 from .models import User, Chat, Message
-from .ai import chat, vision, speech, transcribe, video_analysis
+from .ai import chat, vision, speech, transcribe, video_analysis, format_document
 
 BASE=Path(__file__).resolve().parent.parent
 Base.metadata.create_all(engine)
@@ -42,6 +42,13 @@ def dbdep():
 
 def render(req,name,**kw): return tpl.TemplateResponse(request=req,name=name,context={"request":req,**kw})
 def who(req,db): return db.get(User,req.session["uid"]) if req.session.get("uid") else None
+
+def audio_uri(text):
+    audio, error = speech(text)
+    return ("data:audio/wav;base64," + base64.b64encode(audio).decode("ascii"), None) if audio else (None, error)
+
+def allowed_audio_mime(upload):
+    return (upload.content_type or "").split(";", 1)[0].strip().lower()
 
 @app.get("/health")
 def health(): return {"status":"ok","app":"EVA"}
@@ -159,7 +166,9 @@ async def visionpage_post(req:Request,image:UploadFile=File(...),question:str=Fo
         raw=await image.read()
         if len(raw)>8*1024*1024: return render(req,"vision.html",user=u,result=None,error="Image limit is 8 MB.")
         if image.content_type not in ("image/jpeg","image/png","image/webp"): return render(req,"vision.html",user=u,result=None,error="Use JPG, PNG or WEBP.")
-        return render(req,"vision.html",user=u,result=vision(raw,image.content_type,question),error=None)
+        result=vision(raw,image.content_type,question)
+        audio,error=audio_uri(result) if result and not result.startswith("Gemini API error") else (None,None)
+        return render(req,"vision.html",user=u,result=result,result_audio=audio,audio_error=error,error=None)
 
 
 @app.post("/api/transcribe")
@@ -167,12 +176,13 @@ async def transcribe_api(req:Request,audio:UploadFile=File(...)):
     with SessionLocal() as db:
         if not who(req,db): return JSONResponse({"error":"Please sign in again."},status_code=401)
     allowed={"audio/webm","audio/ogg","audio/wav","audio/x-wav","audio/mpeg","audio/mp4","audio/aac"}
-    if audio.content_type not in allowed:
+    mime=allowed_audio_mime(audio)
+    if mime not in allowed:
         return JSONResponse({"error":"Unsupported audio format. Please try recording again."},status_code=415)
     raw=await audio.read()
     if not raw or len(raw)>15*1024*1024:
         return JSONResponse({"error":"Recording is empty or exceeds 15 MB."},status_code=413)
-    transcript=transcribe(raw,audio.content_type)
+    transcript=transcribe(raw,mime)
     if transcript.startswith(("Gemini ","Could not connect")):
         return JSONResponse({"error":transcript},status_code=502)
     return JSONResponse({"transcript":transcript})
@@ -194,7 +204,9 @@ async def video_page_post(req:Request,video:UploadFile=File(...),question:str=Fo
         raw=await video.read()
         if not raw or len(raw)>20*1024*1024:
             return render(req,"video.html",user=u,result=None,error="Video must be non-empty and no larger than 20 MB.")
-        return render(req,"video.html",user=u,result=video_analysis(raw,video.content_type,question),error=None)
+        result=video_analysis(raw,video.content_type,question)
+        audio,error=audio_uri(result) if result and not result.startswith("Gemini API error") else (None,None)
+        return render(req,"video.html",user=u,result=result,result_audio=audio,audio_error=error,error=None)
 
 @app.get("/settings",response_class=HTMLResponse)
 def settings(req:Request):
@@ -221,15 +233,62 @@ async def transcribe_audio(req:Request,audio:UploadFile=File(...),cid:str|None=F
         c=db.get(Chat,chat_id) if chat_id else None
         if c and c.user_id!=u.id: raise HTTPException(404)
         allowed={"audio/mpeg","audio/mp3","audio/wav","audio/x-wav","audio/webm","audio/ogg","audio/mp4","audio/aac","audio/flac"}
-        if audio.content_type not in allowed:
+        mime=allowed_audio_mime(audio)
+        if mime not in allowed:
             return render(req,"chat.html",user=u,chat=c,messages=[],transcribed_text="",notice="Please upload an MP3, WAV, WEBM, OGG, M4A or AAC audio recording.")
         raw=await audio.read()
         if not raw or len(raw)>15*1024*1024:
             return render(req,"chat.html",user=u,chat=c,messages=[],transcribed_text="",notice="Audio must be non-empty and no larger than 15 MB.")
-        transcript=transcribe(raw,audio.content_type)
+        transcript=transcribe(raw,mime)
         msgs=db.scalars(select(Message).where(Message.chat_id==c.id).order_by(Message.id)).all() if c else []
         failed=transcript.startswith("Gemini ") or transcript.startswith("Could not connect")
         return render(req,"chat.html",user=u,chat=c,messages=msgs,transcribed_text="" if failed else transcript,notice=transcript if failed else "Transcription ready. Review the text and press Send.")
+
+
+@app.get("/write",response_class=HTMLResponse)
+def write_page(req:Request):
+    with SessionLocal() as db:
+        u=who(req,db)
+        return RedirectResponse("/login",303) if not u else render(req,"document.html",user=u,transcript=None,draft=None,audio_uri=None,error=None,confirmed=False)
+
+@app.post("/write/dictate",response_class=HTMLResponse)
+async def write_dictate(req:Request,audio:UploadFile=File(...),document_type:str=Form("formal letter"),recipient:str=Form(""),context:str=Form("")):
+    with SessionLocal() as db:
+        u=who(req,db)
+        if not u: return RedirectResponse("/login",303)
+        mime=allowed_audio_mime(audio)
+        allowed={"audio/mpeg","audio/mp3","audio/wav","audio/x-wav","audio/webm","audio/ogg","audio/mp4","audio/aac","audio/flac"}
+        raw=await audio.read()
+        if mime not in allowed or not raw or len(raw)>15*1024*1024:
+            return render(req,"document.html",user=u,transcript=None,draft=None,audio_uri=None,error="Upload a supported audio recording up to 15 MB.",confirmed=False)
+        transcript=transcribe(raw,mime)
+        if transcript.startswith(("Gemini API error","Could not connect","Gemini is not configured")):
+            return render(req,"document.html",user=u,transcript=None,draft=None,audio_uri=None,error=transcript,confirmed=False)
+        draft=format_document(transcript,document_type,recipient,context)
+        audio,error=audio_uri(draft) if draft and not draft.startswith("Gemini API error") else (None,None)
+        return render(req,"document.html",user=u,transcript=transcript,draft=draft,audio_uri=audio,error=error,confirmed=False,document_type=document_type,recipient=recipient,context=context)
+
+@app.post("/write/approve",response_class=HTMLResponse)
+async def write_approve(req:Request,content:str=Form(...),approval_audio:UploadFile|None=File(None),approval_text:str=Form("")):
+    with SessionLocal() as db:
+        u=who(req,db)
+        if not u: return RedirectResponse("/login",303)
+        content=content.strip()
+        if not content or len(content)>12000:
+            return render(req,"document.html",user=u,transcript=None,draft=content,audio_uri=None,error="Draft is empty or too long. Please review it.",confirmed=False)
+        approved=approval_text.strip().lower() in {"i approve this draft","i approve","approve","ஆம் ஒப்புக்கொள்கிறேன்","சரி ஒப்புக்கொள்கிறேன்","ஒப்புக்கொள்கிறேன்"}
+        if approval_audio and approval_audio.filename:
+            mime=allowed_audio_mime(approval_audio)
+            allowed={"audio/mpeg","audio/mp3","audio/wav","audio/x-wav","audio/webm","audio/ogg","audio/mp4","audio/aac","audio/flac"}
+            raw=await approval_audio.read()
+            if mime in allowed and raw and len(raw)<=15*1024*1024:
+                spoken=transcribe(raw,mime).strip().lower()
+                approved=any(phrase in spoken for phrase in ("i approve","i confirm","approve this draft","yes save","ஆம் ஒப்புக்கொள்கிறேன்","சரி ஒப்புக்கொள்கிறேன்","ஒப்புக்கொள்கிறேன்","ஆம் சேமிக்கவும்"))
+        if not approved:
+            return render(req,"document.html",user=u,transcript=None,draft=content,audio_uri=None,error="Approval was not detected. Nothing has been saved. Please use the approval button or record a clear approval phrase.",confirmed=False)
+        encoded=base64.b64encode(content.encode("utf-8")).decode("ascii")
+        audio,error=audio_uri(content)
+        return render(req,"document.html",user=u,transcript=None,draft=content,audio_uri=audio,error=error,confirmed=True,download_uri="data:text/plain;charset=utf-8;base64,"+encoded)
 
 @app.post("/speak")
 def speak(req:Request,text:str=Form(...)):
