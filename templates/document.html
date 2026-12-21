@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block title %}Voice Document Writer{% endblock %}
+{% block content %}
+<div class="chat-layout">
+ <div class="chat-heading"><div><p class="eyebrow">ACCESSIBLE VOICE WORKSPACE</p><h1>Write with your voice<span class="accent">.</span></h1><p class="muted">Dictate a letter, email, paragraph, note or form response. EVA prepares a draft, reads it back, and waits for your approval.</p></div><a class="button-ghost" href="/chat">← Back to EVA</a></div>
+ {% if error %}<div class="voice-notice" role="alert">{{ error }}</div>{% endif %}
+ {% if confirmed %}
+  <section class="panel narrow" role="status"><h2>Draft approved</h2><p>Your approval was received. The document is ready to download. EVA has not sent or submitted it anywhere.</p><a class="button-primary" href="{{ download_uri }}" download="eva-document.txt">Download approved document</a>{% if audio_uri %}<h3>Listen again</h3><audio controls preload="metadata" aria-label="Read-back of approved document"><source src="{{ audio_uri }}" type="audio/wav"></audio>{% endif %}</section>
+ {% else %}
+  {% if not draft %}
+  <section class="panel narrow">
+   <h2>1. Dictate your document</h2><p class="muted">Record your words on your device, then upload the audio. EVA transcribes and formats the draft.</p>
+   <form class="stack" method="post" action="/write/dictate" enctype="multipart/form-data">
+    <label>Document type<select name="document_type"><option>formal letter</option><option>informal letter</option><option>email</option><option>paragraph</option><option>form response</option><option>notes</option></select></label>
+    <label>Recipient or address (optional)<input name="recipient" type="text" placeholder="Name and address, if known"></label>
+    <label>Extra instructions (optional)<input name="context" type="text" placeholder="Purpose, tone or details to include"></label>
+    <label>Voice recording<input type="file" name="audio" accept="audio/*" required></label>
+    <button class="button-primary" type="submit">Transcribe and prepare draft ↗</button>
+   </form>
+  </section>
+  {% else %}
+  <section class="panel narrow">
+   <h2>2. Review your draft</h2><p class="muted">EVA has formatted your spoken words. You can edit this text before approving it.</p>
+   {% if transcript %}<details><summary>View original transcription</summary><p>{{ transcript }}</p></details>{% endif %}
+   {% if audio_uri %}<h3>Listen to EVA read the draft</h3><audio controls preload="metadata" aria-label="EVA reads your document draft"><source src="{{ audio_uri }}" type="audio/wav"></audio>{% endif %}
+   <form class="stack" method="post" action="/write/approve" enctype="multipart/form-data">
+    <label>Editable document<textarea name="content" rows="14" required>{{ draft }}</textarea></label>
+    <h3>3. Confirm before saving</h3><p class="muted">For vision access, upload a short recording saying “I approve this draft”. For hearing access, use the approval button. Nothing is saved unless approval is confirmed.</p>
+    <label>Optional spoken approval<input type="file" name="approval_audio" accept="audio/*"></label>
+    <button class="button-primary" type="submit" name="approval_text" value="I approve this draft">I have reviewed and approve this draft</button>
+   </form>
+  </section>
+  {% endif %}
+ {% endif %}
+</div>
+{% endblock %}
