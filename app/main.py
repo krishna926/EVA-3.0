@@ -313,3 +313,22 @@ def hearing_page(req:Request):
     with SessionLocal() as db:
         u=who(req,db)
         return RedirectResponse("/login",303) if not u else render(req,"hearing.html",user=u)
+
+
+@app.get("/profile",response_class=HTMLResponse)
+def profile_page(req:Request):
+    with SessionLocal() as db:
+        u=who(req,db)
+        return RedirectResponse("/login",303) if not u else render(req,"profile.html",user=u,saved=False,error=None)
+
+@app.post("/profile",response_class=HTMLResponse)
+def profile_save(req:Request,name:str=Form(...)):
+    with SessionLocal() as db:
+        u=who(req,db)
+        if not u: return RedirectResponse("/login",303)
+        clean=name.strip()
+        if not clean or len(clean)>100:
+            return render(req,"profile.html",user=u,saved=False,error="Name must contain 1 to 100 characters.")
+        u.name=clean
+        db.commit()
+        return render(req,"profile.html",user=u,saved=True,error=None)
