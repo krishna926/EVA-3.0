@@ -20,7 +20,7 @@
     <button type="button" id="eva-hold-talk" class="hold-talk" aria-label="Hold to talk to EVA"><span class="mic-symbol">🎙</span><span><b>Hold to talk</b><small id="eva-mic-status">Press and hold to speak</small></span></button>
     <span class="voice-hint">Your speech is transcribed by Gemini. Review it before sending.</span>
   </div>
-  <form class="voice-upload-form" method="post" action="/transcribe" enctype="multipart/form-data"><label for="chat-audio">Upload a voice recording to transcribe</label><input id="chat-audio" type="file" name="audio" accept="audio/*" required><input type="hidden" name="cid" value="{{ chat.id if chat else '' }}"><button class="button-ghost" type="submit">Transcribe recording</button></form><div class="chat-tools-grid">
+  <form class="voice-upload-form" method="post" action="/transcribe" enctype="multipart/form-data"><label for="chat-audio">Upload a voice recording to transcribe</label><input id="chat-audio" type="file" name="audio" accept="audio/*" capture="microphone" required><input type="hidden" name="cid" value="{{ chat.id if chat else '' }}"><button class="button-ghost" type="submit">Transcribe recording</button></form><div class="chat-tools-grid">
     <a class="chat-tool-card" href="/vision"><span>◉</span><b>Analyze an image</b><small>Explain photos, objects and text</small></a>
     <a class="chat-tool-card" href="/write"><span>▤</span><b>Write by voice</b><small>Letters, emails, paragraphs and forms</small></a><a class="chat-tool-card" href="/video"><span>▣</span><b>Summarize a video</b><small>Understand scenes and key events</small></a>
   </div>
