@@ -1,5 +1,12 @@
 {% extends "base.html" %}
-{% block title %}Welcome{% endblock %}
+{% block title %}Welcome
+<section class="landing-rights" aria-label="Copyright and ownership">
+  <p class="eyebrow">OWNERSHIP & COPYRIGHT</p>
+  <h2>Built by its creators. <span class="accent">Rights reserved.</span></h2>
+  <p>© 2026 EVA. All rights reserved. The EVA name, original application design, interface, code and project materials are reserved to <strong>Hari Krishna</strong> and <strong>Anubhav Goswami</strong>, under <strong>GAPX.INDIA</strong>, subject to applicable third-party software and service licences.</p>
+  <p class="rights-credit">Created by Hari Krishna &amp; Anubhav Goswami · GAPX.INDIA</p>
+</section>
+{% endblock %}
 {% block content %}
 <section class="welcome-hero landing-hero">
   <div class="hero-copy">
@@ -36,5 +43,16 @@
 </section>
 
 <section class="landing-how" id="get-started"><div><p class="eyebrow">03 / GET STARTED</p><h2>Your tools, ready when you need them.</h2><p>Create an account, choose a workspace and personalize the experience. EVA keeps the main tools together without making the interface feel complicated.</p><a class="button-primary" href="/register">Create your EVA account <span>↗</span></a></div><div class="how-steps"><div><b>01</b><span><strong>Sign in securely</strong><small>Use email and password or Google sign-in.</small></span></div><div><b>02</b><span><strong>Choose a capability</strong><small>Open chat, vision, hearing, captions or voice writing.</small></span></div><div><b>03</b><span><strong>Make EVA yours</strong><small>Update your profile, theme and workspace preferences.</small></span></div></div></section>
-<section class="landing-final-cta"><div><p class="eyebrow">EVA · INTELLIGENCE SPACE</p><h2>Make room for more understanding.</h2><p>Start with one tool. Your workspace is ready to grow with you.</p></div><a class="button-primary" href="/register">Get started ↗</a></section>
+
+<section class="landing-section-intro" id="more-tools">
+  <p class="eyebrow">04 / THE FULL TOOLKIT</p>
+  <h2>More than a chat window<span class="accent">.</span></h2>
+  <p>Each tool is designed for a different task. Open the one you need from the EVA workspace.</p>
+</section>
+<section class="landing-features landing-feature-grid">
+  <article class="landing-feature-card"><div class="feature-art art-chat"><span class="art-orbit"></span><span class="art-bubble">Your profile</span><span class="art-spark">◉</span></div><span class="feature-index">05 / PROFILE & ACCOUNT</span><h2>Your personal workspace</h2><p>Manage your account profile and access your workspace from one place. Sign in with email or Google where configured.</p><a href="/register">Create your account <b>↗</b></a></article>
+  <article class="landing-feature-card"><div class="feature-art art-document"><span class="document-sheet"><i></i><i></i><i></i><b>SETTINGS</b></span><span class="document-spark">⚙</span></div><span class="feature-index">06 / SETTINGS & PREFERENCES</span><h2>Make EVA comfortable to use</h2><p>Adjust supported appearance preferences, including dark or light theme and accent choices, and personalize your workspace.</p><a href="/register">Personalize EVA <b>↗</b></a></article>
+  <article class="landing-feature-card"><div class="feature-art art-voice"><span class="voice-wave"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span><span class="voice-mic">Aa</span></div><span class="feature-index">07 / ACCESSIBILITY</span><h2>Flexible ways to interact</h2><p>Use readable controls, keyboard focus indicators, responsive layouts, audio playback and speech tools where supported by your browser and device.</p><a href="/register">Explore accessibility tools <b>↗</b></a></article>
+</section>
+\n<section class="landing-final-cta"><div><p class="eyebrow">EVA · INTELLIGENCE SPACE</p><h2>Make room for more understanding.</h2><p>Start with one tool. Your workspace is ready to grow with you.</p></div><a class="button-primary" href="/register">Get started ↗</a></section>
 {% endblock %}
