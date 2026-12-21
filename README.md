@@ -47,3 +47,13 @@ Email verification/password reset, live microphone streaming, wake word, advance
 - Voice document writer for formal/informal letters, emails, paragraphs, notes and form responses.
 - Dictated drafts are read back for review; they are only prepared for download after an explicit approval button or a recognized spoken approval. EVA does not send or submit the document.
 - Audio upload controls offer the device microphone capture option where the browser supports it.
+
+## Browser Screen Reader (isolated feature branch)
+- Route: `/screen-reader`; API: `POST /api/screen-reader/analyze`.
+- Enable only in a test environment with `EVA_SCREEN_READER_ENABLED=true`. The default is off.
+- Works in current Chrome and Microsoft Edge on HTTPS (or localhost). The user must press Start sharing and select a browser tab in the browser's own chooser; the page cannot inspect other tabs silently.
+- The selected tab is previewed in EVA. The user can request a one-time description, ask a typed or browser-supported spoken question, enable optional 10-second live checks, and stop sharing at any time.
+- Frames are resized and compressed in the browser, sent to the configured Gemini vision model, and not written to the database or files by this feature. Spoken output uses the configured Gemini TTS model.
+- Only the visible shared frame is analyzed. Scroll the target tab to read further content. Hidden/off-screen content is not available.
+- Do not share confidential pages unless you are comfortable sending visible content to your configured AI provider.
+- Before enabling or merging, run the existing EVA regression checks and test tab sharing, frame analysis, TTS, permission cancellation, browser-stop events, and unauthorized API access.
