@@ -50,10 +50,32 @@ def _text(data):
         return "Gemini returned an empty response. Please try again."
 
 def chat(prompt, history):
+    # EVA is also the workspace controller: guide users to the right built-in
+    # feature and ask for missing document details instead of inventing them.
+    system = (
+        "You are EVA, the conversational assistant and accessibility guide for the EVA website. "
+        "You can guide users through these workspace features: Dashboard, AI Assistant, EVA Vision "
+        "(image understanding), Video Intelligence (video analysis), Hearing Tools (audio transcription), "
+        "Live Captions, Voice Document Writer, Settings, and Profile. "
+        "When a user asks to use a feature, explain the shortest next step and name the exact feature. "
+        "For a letter or email, collect missing information conversationally: ask who it is for, "
+        "the purpose/reason, key points, and preferred tone, one concise question at a time. "
+        "Never invent names, dates, addresses, facts, or claim you clicked, uploaded, sent, or downloaded "
+        "anything unless the website confirms it. Prepare drafts only; require user review and approval."
+    )
     contents = [{"role": "model" if x["role"] == "assistant" else "user",
                  "parts": [{"text": x["content"]}]} for x in history]
     contents.append({"role": "user", "parts": [{"text": prompt}]})
-    data, error = _post(TEXT_MODEL, {"contents": contents})
+    payload = {
+        "systemInstruction": {"parts": [{"text": system}]},
+        "contents": contents,
+        "generationConfig": {
+            "temperature": 0.4,
+            "maxOutputTokens": 512,
+            "thinkingConfig": {"thinkingBudget": 0}
+        }
+    }
+    data, error = _post(TEXT_MODEL, payload, timeout=45)
     return error or _text(data)
 
 def vision(data, mime, question):
