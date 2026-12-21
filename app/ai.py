@@ -92,3 +92,24 @@ def video_analysis(data, mime, question):
     payload = {"contents": [{"role": "user", "parts": [{"text": prompt}, {"inline_data": {"mime_type": mime, "data": base64.b64encode(data).decode("ascii")}}]}]}
     result, error = _post(TEXT_MODEL, payload, timeout=180)
     return error or _text(result)
+
+
+def format_document(transcript, document_type, recipient="", context=""):
+    kinds = {
+        "formal letter": "Format as a properly structured formal letter with recipient/address, subject, salutation, paragraphs and respectful closing.",
+        "informal letter": "Format as a warm informal letter with greeting, natural paragraphs and friendly closing.",
+        "email": "Format as an email with a concise subject, greeting, readable body and closing.",
+        "paragraph": "Turn into one coherent, well-organized paragraph.",
+        "form response": "Organize into clearly labelled form-field answers. Do not invent personal details.",
+        "notes": "Organize into concise, readable notes with headings and bullet points."
+    }
+    instruction = kinds.get((document_type or "").lower(), "Format as a readable document while preserving the speaker's meaning.")
+    prompt = (
+        "You are EVA's accessibility writing assistant. Convert dictated words into the requested format. "
+        "Preserve facts, names, numbers, addresses, dates and intent. Correct grammar and organize text, but NEVER invent missing facts. "
+        "Use [PLEASE ADD ...] placeholders for essential missing information. Return only the finished editable draft.\\n\\n"
+        f"Document type: {document_type}\\nRecipient/address supplied: {recipient or 'Not supplied'}\\nAdditional context: {context or 'None'}\\n"
+        f"Formatting instruction: {instruction}\\nDictated content: {transcript}"
+    )
+    data, error = _post(TEXT_MODEL, {"contents":[{"role":"user","parts":[{"text":prompt}]}]}, timeout=120)
+    return error or _text(data)
