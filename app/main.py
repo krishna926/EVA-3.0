@@ -11,6 +11,7 @@ from fastapi.responses import RedirectResponse, HTMLResponse, Response, JSONResp
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 from starlette.middleware.sessions import SessionMiddleware
+from starlette.concurrency import run_in_threadpool
 from sqlalchemy import select
 from passlib.context import CryptContext
 from authlib.integrations.starlette_client import OAuth
@@ -155,12 +156,22 @@ def send(req:Request,prompt:str=Form(...),cid:str|None=Form(None)):
         if not u: return RedirectResponse("/login",303)
         c=db.get(Chat,chat_id) if chat_id else None
         if c and c.user_id!=u.id: raise HTTPException(404)
-        if not c: c=Chat(user_id=u.id,title=prompt[:70]); db.add(c); db.commit(); db.refresh(c)
-        history=db.scalars(select(Message).where(Message.chat_id==c.id).order_by(Message.id.desc()).limit(12)).all()
-        db.add(Message(chat_id=c.id,role="user",content=prompt)); db.commit()
-        answer=chat(prompt,[{"role":m.role,"content":m.content} for m in reversed(history)])
-        db.add(Message(chat_id=c.id,role="assistant",content=answer)); db.commit()
-        return RedirectResponse(f"/chat?cid={c.id}",303)
+        if not c:
+            c=Chat(user_id=u.id,title=prompt[:70])
+            db.add(c)
+            db.commit()
+            db.refresh(c)
+        conversation_id=c.id
+        history=db.scalars(select(Message).where(Message.chat_id==conversation_id).order_by(Message.id.desc()).limit(12)).all()
+        history_data=[{"role":m.role,"content":m.content} for m in reversed(history)]
+        db.add(Message(chat_id=conversation_id,role="user",content=prompt))
+        db.commit()
+    # Do not hold a PostgreSQL connection while waiting for Gemini.
+    answer=chat(prompt,history_data)
+    with SessionLocal() as db:
+        db.add(Message(chat_id=conversation_id,role="assistant",content=answer))
+        db.commit()
+    return RedirectResponse(f"/chat?cid={conversation_id}",303)
 
 @app.get("/vision",response_class=HTMLResponse)
 def visionpage(req:Request):
@@ -175,7 +186,7 @@ async def visionpage_post(req:Request,image:UploadFile=File(...),question:str=Fo
         raw=await image.read()
         if len(raw)>8*1024*1024: return render(req,"vision.html",user=u,result=None,error="Image limit is 8 MB.")
         if image.content_type not in ("image/jpeg","image/png","image/webp"): return render(req,"vision.html",user=u,result=None,error="Use JPG, PNG or WEBP.")
-        result=vision(raw,image.content_type,question)
+        result=await run_in_threadpool(vision,raw,image.content_type,question)
         # Return the visual analysis immediately. TTS is generated only if the user
         # explicitly requests playback, avoiding a second serial Gemini request.
         return render(req,"vision.html",user=u,result=result,error=None)
@@ -192,7 +203,7 @@ async def transcribe_api(req:Request,audio:UploadFile=File(...)):
     raw=await audio.read()
     if not raw or len(raw)>15*1024*1024:
         return JSONResponse({"error":"Recording is empty or exceeds 15 MB."},status_code=413)
-    transcript=transcribe(raw,mime)
+    transcript=await run_in_threadpool(transcribe,raw,mime)
     if transcript.startswith(("Gemini ","Could not connect")):
         return JSONResponse({"error":transcript},status_code=502)
     return JSONResponse({"transcript":transcript})
@@ -214,7 +225,7 @@ async def video_page_post(req:Request,video:UploadFile=File(...),question:str=Fo
         raw=await video.read()
         if not raw or len(raw)>20*1024*1024:
             return render(req,"video.html",user=u,result=None,error="Video must be non-empty and no larger than 20 MB.")
-        result=video_analysis(raw,video.content_type,question)
+        result=await run_in_threadpool(video_analysis,raw,video.content_type,question)
         # Do not hold the video result while a separate TTS request runs.
         return render(req,"video.html",user=u,result=result,error=None)
 
@@ -274,7 +285,7 @@ async def write_dictate(req:Request,audio:UploadFile=File(...),document_type:str
         transcript=transcribe(raw,mime)
         if transcript.startswith(("Gemini API error","Could not connect","Gemini is not configured")):
             return render(req,"document.html",user=u,transcript=None,draft=None,audio_uri=None,error=transcript,confirmed=False)
-        draft=format_document(transcript,document_type,recipient,context)
+        draft=await run_in_threadpool(format_document,transcript,document_type,recipient,context)
         if draft.startswith(("Gemini API error","Gemini is not configured","Could not connect")):
             return render(req,"document.html",user=u,transcript=transcript,draft=None,audio_uri=None,error=draft,confirmed=False)
         # Formatting is the critical path; read-aloud is requested separately.
@@ -294,7 +305,7 @@ async def write_approve(req:Request,content:str=Form(...),approval_audio:UploadF
             allowed={"audio/mpeg","audio/mp3","audio/wav","audio/x-wav","audio/webm","audio/ogg","audio/mp4","audio/aac","audio/flac"}
             raw=await approval_audio.read()
             if mime in allowed and raw and len(raw)<=15*1024*1024:
-                spoken=transcribe(raw,mime).strip().lower()
+                spoken=(await run_in_threadpool(transcribe,raw,mime)).strip().lower()
                 approved=any(phrase in spoken for phrase in ("i approve","i confirm","approve this draft","yes save","ஆம் ஒப்புக்கொள்கிறேன்","சரி ஒப்புக்கொள்கிறேன்","ஒப்புக்கொள்கிறேன்","ஆம் சேமிக்கவும்"))
         if not approved:
             return render(req,"document.html",user=u,transcript=None,draft=content,audio_uri=None,error="Approval was not detected. Nothing has been saved. Please use the approval button or record a clear approval phrase.",confirmed=False)
