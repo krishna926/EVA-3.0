@@ -6,11 +6,12 @@
 <title>{% if mode == "register" %}Create your account{% else %}Sign in{% endif %} · EVA</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="icon" type="image/svg+xml" href="/static/eva-mark.svg"><link rel="apple-touch-icon" href="/static/eva-mark.svg"><link rel="stylesheet" href="/static/eva.css">
+<link rel="icon" type="image/svg+xml" href="/static/eva-mark.svg"><link rel="apple-touch-icon" href="/static/eva-mark.svg"><link rel="stylesheet" href="/static/eva.css"><link rel="stylesheet" href="/static/eva-polish.css">
 </head>
 <body class="eva-auth-page">
 <div class="eva-auth-layout">
   <aside class="eva-auth-visual">
+    <div class="eva-auth-slides" aria-hidden="true"><img src="/static/img/feature-vision.svg" alt=""><img src="/static/img/feature-chat.svg" alt=""><img src="/static/img/feature-hearing.svg" alt=""><img src="/static/img/feature-write.svg" alt=""></div>
     <a href="/" class="eva-auth-brand"><svg width="48" height="48" viewBox="0 0 100 64" fill="none" role="img" aria-label="EVA logo"><defs><linearGradient id="eva-mark-gradient" x1="8" y1="8" x2="92" y2="58"><stop stop-color="#65E5F5"/><stop offset=".52" stop-color="#7C9BFF"/><stop offset="1" stop-color="#B28BFF"/></linearGradient></defs><path d="M8 32C20 10 43 8 54 32C65 56 83 54 92 32M8 32C20 54 43 56 54 32C65 8 83 10 92 32" stroke="url(#eva-mark-gradient)" stroke-width="6" stroke-linecap="round"/><circle cx="30" cy="32" r="7" fill="#E6FBFF"/><path d="M62 27V37M67 22V42M72 29V35" stroke="#83E8F6" stroke-width="2.5" stroke-linecap="round"/></svg><span>EVA</span></a>
     <div class="eva-auth-story">
       <p class="eva-eyebrow">A MORE CONNECTED WAY TO WORK</p>
@@ -40,4 +41,4 @@
     <p class="eva-auth-copyright">© 2026 EVA. All rights reserved. Created by Hari Krishna &amp; Anubhav Goswami · GAPX.INDIA</p>
   </main>
 </div>
-</body></html>
+<script src="/static/eva-motion.js" defer></script></body></html>

@@ -3,6 +3,7 @@
 {% block content %}
 <div class="chat-layout">
   <div class="chat-heading"><div><p class="eyebrow">GEMINI CONVERSATIONAL INTELLIGENCE</p><h1>Talk to EVA<span class="accent">.</span></h1><p class="muted">Talk, type, share an image or ask EVA to understand a video.</p></div><a class="button-ghost" href="/dashboard">← Workspace</a></div>
+  <img class="tool-banner" src="/static/img/feature-chat.svg" alt="">
   {% if notice %}<div class="voice-notice" role="status">{{ notice }}</div>{% endif %}
   <section class="chat-window" aria-label="Conversation">
     {% for m in messages %}

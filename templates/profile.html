@@ -1,8 +1,8 @@
 {% extends "base.html" %}
 {% block title %}Profile{% endblock %}
 {% block content %}
-<div class="tag">YOUR ACCOUNT</div><h1>Profile</h1><section class="panel narrow">
+<div class="chat-layout"><div class="chat-heading"><div><p class="eyebrow">YOUR ACCOUNT</p><h1>Profile<span class="accent">.</span></h1><p class="muted">Manage how your name appears across EVA.</p></div><a class="button-ghost" href="/dashboard">← Workspace</a></div><img class="tool-banner" src="/static/img/feature-profile.svg" alt=""><section class="panel narrow">
 {% if saved %}<p class="success" role="status">Profile updated.</p>{% endif %}{% if error %}<p class="error" role="alert">{{ error }}</p>{% endif %}
 <form class="stack" method="post"><label>Display name<input type="text" name="name" value="{{ user.name }}" maxlength="100" required autocomplete="name"></label><label>Email address<input type="email" value="{{ user.email }}" readonly aria-readonly="true"></label><button class="button-primary" type="submit">Save profile</button></form>
-</section>
+</section></div>
 {% endblock %}

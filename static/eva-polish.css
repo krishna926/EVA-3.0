@@ -1,0 +1,102 @@
+/* EVA 3.0 visual polish layer — additive only. Brand colours are unchanged. */
+:root{color-scheme:dark;--eva-ease:cubic-bezier(.22,.8,.24,1);--eva-violet:#7c9bff;--eva-purple:#b28bff;--eva-mint:#43e0b0}
+html[data-theme="light"]{color-scheme:light}
+html{scroll-behavior:smooth}
+::selection{background:rgba(73,200,255,.35);color:#fff}
+
+/* ---- 1. No more white native controls ---- */
+input,textarea,select{background-color:#0a1422;color:#eaf6ff;border-color:rgba(148,183,220,.22);transition:border-color .25s,box-shadow .25s,background-color .25s;accent-color:#49c8ff}
+input:hover,textarea:hover,select:hover{border-color:rgba(73,200,255,.45)}
+input:focus,textarea:focus,select:focus{outline:none;border-color:#49c8ff;box-shadow:0 0 0 3px rgba(73,200,255,.18),0 0 24px rgba(73,200,255,.12)}
+select option,select optgroup{background:#0d1625;color:#eaf6ff}
+input:-webkit-autofill,input:-webkit-autofill:hover,input:-webkit-autofill:focus,textarea:-webkit-autofill{-webkit-text-fill-color:#eaf6ff;-webkit-box-shadow:0 0 0 1000px #0a1422 inset;caret-color:#eaf6ff;transition:background-color 9999s}
+input[type=file]{padding:8px;cursor:pointer;color:#91a9bd;border-style:dashed}
+input[type=file]::file-selector-button,input[type=file]::-webkit-file-upload-button{margin-right:14px;padding:9px 16px;border:0;border-radius:8px;background:linear-gradient(110deg,#26b9e7,#74e5ff);color:#04131d;font:700 13px 'DM Sans',Inter,sans-serif;cursor:pointer;transition:transform .2s,box-shadow .2s}
+input[type=file]::file-selector-button:hover{transform:translateY(-1px);box-shadow:0 6px 20px rgba(73,200,255,.35)}
+audio,video{color-scheme:dark}audio{width:100%;border-radius:12px}
+details{background:rgba(18,31,49,.6);border:1px solid rgba(148,183,220,.16);border-radius:12px;padding:12px 16px}details summary{cursor:pointer;color:#49c8ff}
+.voice-notice,.error{border-radius:12px}
+::-webkit-scrollbar-track{background:#070b14}
+
+/* ---- 2. Page-load & scroll motion ---- */
+@keyframes evaRise{from{opacity:0;transform:translateY(22px)}to{opacity:1;transform:none}}
+@keyframes evaFade{from{opacity:0}to{opacity:1}}
+@keyframes evaFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
+@keyframes evaSpin{to{transform:rotate(360deg)}}
+@keyframes evaSpinRev{to{transform:rotate(-360deg)}}
+@keyframes evaPulse{0%,100%{box-shadow:0 0 0 0 rgba(73,200,255,.45)}70%{box-shadow:0 0 0 14px rgba(73,200,255,0)}}
+@keyframes evaShimmer{from{background-position:-200% 0}to{background-position:200% 0}}
+@keyframes evaDrift{0%,100%{transform:translate(0,0) scale(1)}50%{transform:translate(30px,-24px) scale(1.12)}}
+@keyframes evaSlide{0%{opacity:0;transform:scale(1.08)}6%{opacity:.55}24%{opacity:.55}30%{opacity:0;transform:scale(1)}100%{opacity:0}}
+@keyframes evaBars{0%,100%{transform:scaleY(.35)}50%{transform:scaleY(1)}}
+.eva-main-content>*,.page-content>*{animation:evaRise .7s var(--eva-ease) both}
+.eva-main-content>*:nth-child(2),.page-content>*:nth-child(2){animation-delay:.08s}
+.eva-main-content>*:nth-child(3),.page-content>*:nth-child(3){animation-delay:.16s}
+.eva-main-content>*:nth-child(4),.page-content>*:nth-child(4){animation-delay:.24s}
+.eva-sidebar{animation:evaFade .6s ease both}
+.eva-side-nav a{transition:transform .25s var(--eva-ease),background .25s,color .25s}.eva-side-nav a:hover{transform:translateX(5px)}
+.eva-topbar{backdrop-filter:blur(14px)}
+.topbar{position:sticky;top:0;z-index:50;backdrop-filter:blur(16px);background:rgba(7,11,20,.7)}
+.js-reveal{opacity:0;transform:translateY(34px);transition:opacity .8s var(--eva-ease),transform .8s var(--eva-ease);transition-delay:var(--d,0s)}
+.js-reveal.is-in{opacity:1;transform:none}
+.eva-scroll-bar{position:fixed;left:0;top:0;height:3px;width:100%;transform-origin:0 50%;transform:scaleX(0);background:linear-gradient(90deg,#49c8ff,#7c9bff,#b28bff);z-index:200;pointer-events:none}
+
+/* ---- 3. Hero & ambient visuals ---- */
+.welcome-hero{position:relative;overflow:hidden;isolation:isolate}
+.welcome-hero::before,.welcome-hero::after{content:"";position:absolute;z-index:-1;border-radius:50%;filter:blur(70px);animation:evaDrift 14s ease-in-out infinite}
+.welcome-hero::before{width:340px;height:340px;left:-80px;top:-100px;background:rgba(73,200,255,.18)}
+.welcome-hero::after{width:380px;height:380px;right:-100px;bottom:-140px;background:rgba(178,139,255,.2);animation-delay:-6s}
+.visual-ring.ring-a{animation:evaSpin 28s linear infinite}.visual-ring.ring-b{animation:evaSpinRev 38s linear infinite}
+.visual-core{animation:evaFloat 6s ease-in-out infinite}
+.core-logo{background:linear-gradient(100deg,#65e5f5,#7c9bff,#b28bff,#65e5f5);background-size:200% 100%;-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;animation:evaShimmer 6s linear infinite}
+.float-label{animation:evaFloat 5s ease-in-out infinite}.label-bottom{animation-delay:-2.5s}
+.orbit-node-a{animation:evaFloat 4.5s ease-in-out infinite}.orbit-node-b{animation:evaFloat 5.5s ease-in-out infinite -2s}
+.status-dot{animation:evaPulse 2.2s infinite}
+.accent{background:linear-gradient(100deg,#65e5f5,#7c9bff);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+.button-primary,.btn,.eva-btn-primary{position:relative;overflow:hidden;transition:transform .25s var(--eva-ease),box-shadow .25s}
+.button-primary:hover,.btn:hover,.eva-btn-primary:hover{transform:translateY(-2px);box-shadow:0 10px 30px rgba(73,200,255,.35)}
+.button-primary:active,.btn:active,.eva-btn-primary:active{transform:translateY(0) scale(.98)}
+.button-primary::after,.eva-btn-primary::after{content:"";position:absolute;inset:0;background:linear-gradient(110deg,transparent 30%,rgba(255,255,255,.45) 50%,transparent 70%);transform:translateX(-120%);transition:transform .7s}
+.button-primary:hover::after,.eva-btn-primary:hover::after{transform:translateX(120%)}
+.button-ghost{transition:transform .25s var(--eva-ease),border-color .25s,background .25s}.button-ghost:hover{transform:translateY(-2px);border-color:#49c8ff}
+
+/* ---- 4. Cards with feature photos ---- */
+.workspace-card,.landing-feature-card,.chat-tool-card,.recent-item,.architecture-flow article{transition:transform .35s var(--eva-ease),border-color .3s,box-shadow .35s}
+.workspace-card{overflow:hidden;position:relative}
+.workspace-card:hover,.landing-feature-card:hover{transform:translateY(-8px);border-color:rgba(73,200,255,.55);box-shadow:0 24px 60px rgba(0,0,0,.45),0 0 40px rgba(73,200,255,.12)}
+.chat-tool-card:hover,.recent-item:hover,.architecture-flow article:hover{transform:translateY(-4px);border-color:rgba(73,200,255,.45)}
+.workspace-photo{display:block;width:calc(100% + 56px);max-width:none;height:150px;margin:-28px -28px 20px;object-fit:cover;-webkit-mask-image:linear-gradient(#000 60%,transparent);mask-image:linear-gradient(#000 60%,transparent);transition:transform .8s var(--eva-ease),filter .4s;filter:saturate(1.05)}
+.workspace-card:hover .workspace-photo{transform:scale(1.08);filter:saturate(1.3) brightness(1.1)}
+.workspace-card .workspace-icon{position:relative;margin-top:-34px;box-shadow:0 8px 24px rgba(0,0,0,.4);backdrop-filter:blur(8px)}
+.feature-art{position:relative;overflow:hidden}
+.feature-photo{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.9;transition:transform .9s var(--eva-ease)}
+.feature-art::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 55%,rgba(7,11,20,.55));pointer-events:none}
+.landing-feature-card:hover .feature-photo{transform:scale(1.08)}
+.feature-art>span:not(.feature-photo){position:relative;z-index:2}
+.voice-wave i{animation:evaBars 1.1s ease-in-out infinite;transform-origin:center}
+.voice-wave i:nth-child(2n){animation-delay:-.4s}.voice-wave i:nth-child(3n){animation-delay:-.7s}.voice-wave i:nth-child(5n){animation-delay:-.2s}
+.tool-banner{display:block;width:100%;height:190px;object-fit:cover;border-radius:18px;border:1px solid rgba(148,183,220,.16);margin:0 0 22px;box-shadow:0 18px 50px rgba(0,0,0,.35);-webkit-mask-image:linear-gradient(#000 70%,rgba(0,0,0,.35));mask-image:linear-gradient(#000 70%,rgba(0,0,0,.35));animation:evaRise .8s var(--eva-ease) both}
+.panel{transition:border-color .3s,box-shadow .3s}.panel:hover{border-color:rgba(73,200,255,.28)}
+.chat-message{animation:evaRise .5s var(--eva-ease) both}
+.hold-talk.recording{animation:evaPulse 1.4s infinite}
+.eva-system-card i,.eva-top-status i{animation:evaPulse 2.4s infinite}
+.eva-landing-wide{width:100%}
+
+/* ---- 5. Sign-in / register side visual ---- */
+.eva-auth-visual{position:relative;overflow:hidden;isolation:isolate}
+.eva-auth-slides{position:absolute;inset:0;z-index:-1}
+.eva-auth-slides img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;animation:evaSlide 24s infinite}
+.eva-auth-slides img:nth-child(2){animation-delay:6s}.eva-auth-slides img:nth-child(3){animation-delay:12s}.eva-auth-slides img:nth-child(4){animation-delay:18s}
+.eva-auth-slides::after{content:"";position:absolute;inset:0;background:linear-gradient(100deg,rgba(7,11,20,.92) 8%,rgba(7,11,20,.7) 55%,rgba(7,11,20,.5))}
+.eva-auth-ring{animation:evaSpin 40s linear infinite}.eva-auth-ring-b{animation:evaSpinRev 55s linear infinite}
+.eva-auth-core{animation:evaFloat 6s ease-in-out infinite}
+.eva-auth-story>*{animation:evaRise .8s var(--eva-ease) both}.eva-auth-story>*:nth-child(2){animation-delay:.1s}.eva-auth-story>*:nth-child(3){animation-delay:.2s}.eva-auth-story>*:nth-child(4){animation-delay:.3s}
+.eva-auth-feature{backdrop-filter:blur(10px);background:rgba(10,20,34,.55)}
+.eva-auth-card{animation:evaRise .8s .1s var(--eva-ease) both;box-shadow:0 30px 80px rgba(0,0,0,.45),0 0 60px rgba(73,200,255,.07)}
+.eva-gradient-text{background-size:200% 100%;animation:evaShimmer 7s linear infinite}
+
+/* ---- 6. Misc fixes ---- */
+.landing-final-cta,.landing-how,.landing-architecture,.eva-intro-film,.landing-rights{overflow:hidden}
+.eva-intro-player{border-radius:14px;background:#04080f}
+@media (max-width:900px){.workspace-photo{height:120px}.tool-banner{height:130px}.eva-auth-slides::after{background:rgba(7,11,20,.82)}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}.js-reveal{opacity:1;transform:none}}

@@ -5,7 +5,7 @@
 <meta name="theme-color" content="#070b14"><title>{% block title %}EVA{% endblock %} · EVA</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="icon" type="image/svg+xml" href="/static/eva-mark.svg"><link rel="apple-touch-icon" href="/static/eva-mark.svg"><link rel="stylesheet" href="/static/eva.css"><style>:root{--eva-user-accent:{{ user.accent if user and user.accent else "#39d5ff" }};}</style>
+<link rel="icon" type="image/svg+xml" href="/static/eva-mark.svg"><link rel="apple-touch-icon" href="/static/eva-mark.svg"><link rel="stylesheet" href="/static/eva.css"><link rel="stylesheet" href="/static/eva-polish.css"><style>:root{--eva-user-accent:{{ user.accent if user and user.accent else "#39d5ff" }};}</style>
 </head>
 <body>
 {% if user %}
@@ -33,4 +33,5 @@
 {% block content %}{% endblock %}
 </main>
 {% if user %}<footer class="eva-shell-footer"><span><b>EVA</b> · GAPX.INDIA</span><span>© 2026 EVA. All rights reserved. Copyright held by Hari Krishna &amp; Anubhav Goswami · GAPX.INDIA</span></footer></div>{% else %}<footer class="site-footer"><span>© 2026 EVA. All rights reserved. Copyright held by Hari Krishna &amp; Anubhav Goswami · GAPX.INDIA</span><span>SEE · HEAR · UNDERSTAND</span></footer></div>{% endif %}
-<script src="/static/preferences.js" defer></script><script src="/static/dictation.js" defer></script><script src="/static/voice-access.js" defer></script></body></html>
+<script src="/static/preferences.js" defer></script><script src="/static/dictation.js" defer></script><script src="/static/voice-access.js" defer></script><script src="/static/eva-motion.js" defer></script>
+</body></html>
