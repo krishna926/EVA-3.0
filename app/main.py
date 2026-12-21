@@ -167,7 +167,7 @@ async def visionpage_post(req:Request,image:UploadFile=File(...),question:str=Fo
         if len(raw)>8*1024*1024: return render(req,"vision.html",user=u,result=None,error="Image limit is 8 MB.")
         if image.content_type not in ("image/jpeg","image/png","image/webp"): return render(req,"vision.html",user=u,result=None,error="Use JPG, PNG or WEBP.")
         result=vision(raw,image.content_type,question)
-        audio,error=audio_uri(result) if result and not result.startswith("Gemini API error") else (None,None)
+        audio,error=audio_uri(result) if result and not result.startswith(("Gemini API error","Gemini is not configured","Could not connect")) else (None,None)
         return render(req,"vision.html",user=u,result=result,result_audio=audio,audio_error=error,error=None)
 
 
