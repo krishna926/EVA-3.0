@@ -8,7 +8,7 @@ document.addEventListener('DOMContentLoaded', () => {
     button.addEventListener('click', () => window.EVAReadAloud ? window.EVAReadAloud(answer.innerText) : document.querySelector('form.voice-play')?.requestSubmit());
     const heading = [...document.querySelectorAll('h3')].find(h => h.textContent.includes('Listen to the description'));
     if (heading) heading.insertAdjacentElement('afterend', button);
-    if (new URLSearchParams(location.search).get('speak') === '1' && window.EVAReadAloud) window.EVAReadAloud(answer.innerText);
+    if (window.EVAReadAloud) setTimeout(() => window.EVAReadAloud(answer.innerText), 700);
   }
 });
 </script>
