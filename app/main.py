@@ -16,6 +16,7 @@ from authlib.integrations.starlette_client import OAuth
 from .db import Base, engine, SessionLocal
 from .models import User, Chat, Message
 from .ai import chat, vision, speech, transcribe, video_analysis, format_document
+from .screen_reader import router as screen_reader_router
 
 BASE=Path(__file__).resolve().parent.parent
 Base.metadata.create_all(engine)
@@ -299,3 +300,7 @@ def speak(req:Request,text:str=Form(...)):
     audio,error=speech(text)
     if error: return HTMLResponse(error,503)
     return Response(audio,media_type="audio/wav",headers={"Content-Disposition":"inline; filename=eva-response.wav"})
+
+
+# Isolated browser screen reader routes; disabled by default via EVA_SCREEN_READER_ENABLED.
+app.include_router(screen_reader_router)
