@@ -11,48 +11,27 @@
 <body class="eva-auth-page">
 <div class="eva-auth-layout">
   <aside class="eva-auth-visual">
-    <a href="/" class="eva-auth-brand">
-      <svg width="48" height="48" viewBox="0 0 100 64" fill="none" role="img" aria-label="EVA logo">
-        <defs><linearGradient id="eva-mark-gradient" x1="8" y1="8" x2="92" y2="58"><stop stop-color="#65E5F5"/><stop offset=".52" stop-color="#7C9BFF"/><stop offset="1" stop-color="#B28BFF"/></linearGradient></defs>
-        <path d="M8 32C20 10 43 8 54 32C65 56 83 54 92 32" stroke="url(#eva-mark-gradient)" stroke-width="6" stroke-linecap="round"/>
-        <path d="M8 32C20 54 43 56 54 32C65 8 83 10 92 32" stroke="url(#eva-mark-gradient)" stroke-width="6" stroke-linecap="round" opacity=".92"/>
-        <circle cx="30" cy="32" r="7" fill="#E6FBFF"/><circle cx="30" cy="32" r="3.5" fill="#4CCFEA"/>
-        <path d="M74 19C84 19 89 26 89 34C89 42 84 48 77 48" stroke="#B69BFF" stroke-width="4" stroke-linecap="round"/>
-        <path d="M62 27V37M67 22V42M72 29V35" stroke="#83E8F6" stroke-width="2.5" stroke-linecap="round"/>
-      </svg><span>EVA</span>
-    </a>
+    <a href="/" class="eva-auth-brand"><svg width="48" height="48" viewBox="0 0 100 64" fill="none" role="img" aria-label="EVA logo"><defs><linearGradient id="eva-mark-gradient" x1="8" y1="8" x2="92" y2="58"><stop stop-color="#65E5F5"/><stop offset=".52" stop-color="#7C9BFF"/><stop offset="1" stop-color="#B28BFF"/></linearGradient></defs><path d="M8 32C20 10 43 8 54 32C65 56 83 54 92 32M8 32C20 54 43 56 54 32C65 8 83 10 92 32" stroke="url(#eva-mark-gradient)" stroke-width="6" stroke-linecap="round"/><circle cx="30" cy="32" r="7" fill="#E6FBFF"/><path d="M62 27V37M67 22V42M72 29V35" stroke="#83E8F6" stroke-width="2.5" stroke-linecap="round"/></svg><span>EVA</span></a>
     <div class="eva-auth-story">
-      <p class="eva-eyebrow">A MORE ACCESSIBLE WORLD</p>
-      <h1>See more.<br>Hear more.<br><span class="eva-gradient-text">Understand more.</span></h1>
-      <p class="eva-auth-description">A thoughtful AI companion that helps you see, hear, understand and take part with confidence — without feeling defined by a limitation.</p>
-      <div class="eva-auth-features">
-        <div class="eva-auth-feature"><span>◉</span>Visual assistance</div>
-        <div class="eva-auth-feature"><span>〰</span>Hearing tools</div>
-        <div class="eva-auth-feature"><span>▤</span>Live captions</div>
-        <div class="eva-auth-feature"><span>▧</span>Smart workspace</div>
-      </div>
+      <p class="eva-eyebrow">A MORE CONNECTED WAY TO WORK</p>
+      <h1>See clearly.<br>Hear naturally.<br><span class="eva-gradient-text">Create confidently.</span></h1>
+      <p class="eva-auth-description">Your personal AI workspace for visual understanding, speech, captions, conversations and voice-powered documents.</p>
+      <div class="eva-auth-features"><div class="eva-auth-feature"><span>◉</span>Vision & video intelligence</div><div class="eva-auth-feature"><span>〰</span>Speech-to-text & live captions</div><div class="eva-auth-feature"><span>♫</span>Text-to-speech</div><div class="eva-auth-feature"><span>▤</span>Voice document writer</div></div>
     </div>
-    <div class="eva-auth-security"><span>◇</span> Personal settings connected to your account</div>
+    <div class="eva-auth-security"><span>◇</span> Your profile and preferences in one workspace</div>
     <div class="eva-auth-art" aria-hidden="true"><div class="eva-auth-ring"></div><div class="eva-auth-ring eva-auth-ring-b"></div><div class="eva-auth-core"><svg width="112" height="72" viewBox="0 0 100 64" fill="none"><path d="M8 32C20 10 43 8 54 32C65 56 83 54 92 32M8 32C20 54 43 56 54 32C65 8 83 10 92 32" stroke="url(#eva-mark-gradient)" stroke-width="6" stroke-linecap="round"/><circle cx="30" cy="32" r="7" fill="#E6FBFF"/><path d="M62 27V37M67 22V42M72 29V35" stroke="#83E8F6" stroke-width="2.5" stroke-linecap="round"/></svg></div></div>
   </aside>
   <main class="eva-auth-form-side">
     <div class="eva-auth-topline"><a href="/" class="eva-auth-back">← Back to home</a><span>GAPX.INDIA</span></div>
     <section class="eva-auth-card">
-      <div class="eva-auth-heading">
-        <p class="eva-eyebrow">{% if mode == "register" %}GET STARTED{% else %}WELCOME BACK{% endif %}</p>
-        <h2>{% if mode == "register" %}Create your account{% else %}Sign in to EVA{% endif %}</h2>
-        <p>{% if mode == "register" %}Set up your account to personalize your EVA experience.{% else %}Continue to your personal accessibility workspace.{% endif %}</p>
-      </div>
+      <div class="eva-auth-heading"><p class="eva-eyebrow">{% if mode == "register" %}YOUR WORKSPACE STARTS HERE{% else %}WELCOME BACK{% endif %}</p><h2>{% if mode == "register" %}Create your account{% else %}Sign in to EVA{% endif %}</h2><p>{% if mode == "register" %}A few details and your personal EVA workspace is ready.{% else %}Pick up where you left off in your personal workspace.{% endif %}</p></div>
       {% if error %}<div class="eva-auth-error" role="alert">{{ error }}</div>{% endif %}
-      <a href="/auth/google" class="eva-google-button">
-        <svg aria-hidden="true" viewBox="0 0 48 48" width="20" height="20"><path fill="#4285F4" d="M43.6 24.5c0-1.4-.1-2.8-.4-4.1H24v7.8h11a9.4 9.4 0 0 1-4.1 6.2v5.1h6.7c3.9-3.6 6-8.8 6-15Z"/><path fill="#34A853" d="M24 44c5.5 0 10.1-1.8 13.5-4.9l-6.7-5.1c-1.8 1.2-4.1 2-6.8 2-5.2 0-9.6-3.5-11.2-8.2H5.9v5.2A20 20 0 0 0 24 44Z"/><path fill="#FBBC05" d="M12.8 27.8a12 12 0 0 1 0-7.6V15H5.9a20 20 0 0 0 0 18Z"/><path fill="#EA4335" d="M24 12.1c3 0 5.7 1 7.8 3.1l5.9-5.9C34.1 6 29.5 4 24 4A20 20 0 0 0 5.9 15l6.9 5.2c1.6-4.7 6-8.1 11.2-8.1Z"/></svg>
-        Continue with Google
-      </a>
+      <a href="/auth/google" class="eva-google-button"><svg aria-hidden="true" viewBox="0 0 48 48" width="20" height="20"><path fill="#4285F4" d="M43.6 24.5c0-1.4-.1-2.8-.4-4.1H24v7.8h11a9.4 9.4 0 0 1-4.1 6.2v5.1h6.7c3.9-3.6 6-8.8 6-15Z"/><path fill="#34A853" d="M24 44c5.5 0 10.1-1.8 13.5-4.9l-6.7-5.1c-1.8 1.2-4.1 2-6.8 2-5.2 0-9.6-3.5-11.2-8.2H5.9v5.2A20 20 0 0 0 24 44Z"/><path fill="#FBBC05" d="M12.8 27.8a12 12 0 0 1 0-7.6V15H5.9a20 20 0 0 0 0 18Z"/><path fill="#EA4335" d="M24 12.1c3 0 5.7 1 7.8 3.1l5.9-5.9C34.1 6 29.5 4 24 4A20 20 0 0 0 5.9 15l6.9 5.2c1.6-4.7 6-8.1 11.2-8.1Z"/></svg>Continue with Google</a>
       <div class="eva-auth-divider"><span></span><b>OR CONTINUE WITH EMAIL</b><span></span></div>
       <form method="post" action="/{{ mode }}" class="eva-auth-form">
         {% if mode == "register" %}<label>Full name<input name="name" type="text" required autocomplete="name" placeholder="Your full name"></label>{% endif %}
-        <label>Gmail or email address<input name="email" type="email" required autocomplete="email" placeholder="you@example.com"></label>
-        <label>Password<input name="password" type="password" required minlength="{{ 10 if mode == 'register' else 1 }}" autocomplete="{{ 'new-password' if mode == 'register' else 'current-password' }}" placeholder="At least 8 characters"></label>
+        <label>Email address<input name="email" type="email" required autocomplete="email" placeholder="you@example.com"></label>
+        <label>Password<input name="password" type="password" required minlength="{{ 10 if mode == 'register' else 1 }}" autocomplete="{{ 'new-password' if mode == 'register' else 'current-password' }}" placeholder="{% if mode == 'register' %}At least 10 characters{% else %}Your password{% endif %}"></label>
         <button type="submit" class="eva-btn-primary">{% if mode == "register" %}Create account <span>→</span>{% else %}Sign in <span>→</span>{% endif %}</button>
       </form>
       <p class="eva-auth-switch">{% if mode == "register" %}Already have an account? <a href="/login">Sign in</a>{% else %}New to EVA? <a href="/register">Create an account</a>{% endif %}</p>
