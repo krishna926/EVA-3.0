@@ -17,6 +17,9 @@
     <textarea id="eva-prompt" name="prompt" rows="2" placeholder="Message EVA…" required aria-label="Message EVA">{{ transcribed_text or '' }}</textarea>
     <button class="button-primary" type="submit">Send ↗</button>
   </form>
+  <div class="voice-control-row" style="justify-content:flex-end;gap:10px">
+    <label class="muted" for="eva-auto-speak" style="display:flex;align-items:center;gap:8px"><input id="eva-auto-speak" type="checkbox" checked> EVA speaks every reply</label>
+  </div>
   <div class="voice-control-row">
     <button type="button" id="eva-hold-talk" class="hold-talk" aria-label="Hold to talk to EVA"><span class="mic-symbol">🎙</span><span><b>Hold to talk</b><small id="eva-mic-status">Press and hold to speak</small></span></button>
     <span class="voice-hint">Your speech is transcribed by Gemini. Review it before sending.</span>
@@ -172,5 +175,41 @@
 
  const voicePrompt = new URLSearchParams(location.search).get('voicePrompt');
  if (voicePrompt) { history.replaceState({}, '', '/chat#live-voice'); sendLive(voicePrompt); }
+
+ // Automatic spoken replies for ordinary text and push-to-talk chat.
+ // Live conversation already speaks its own replies, so this runs only after
+ // a normal /chat form submission and avoids speaking the same answer twice.
+ const autoSpeakKey='eva-auto-speak-replies';
+ const autoSpeakToggle=document.getElementById('eva-auto-speak');
+ const autoSpeakEnabled=()=>localStorage.getItem(autoSpeakKey)!=='off';
+ if(autoSpeakToggle){
+   autoSpeakToggle.checked=autoSpeakEnabled();
+   autoSpeakToggle.addEventListener('change',()=>localStorage.setItem(autoSpeakKey,autoSpeakToggle.checked?'on':'off'));
+ }
+ if(chatForm){
+   chatForm.addEventListener('submit',()=>{
+     if(autoSpeakEnabled()) sessionStorage.setItem('eva-speak-next-reply','1');
+     else sessionStorage.removeItem('eva-speak-next-reply');
+   });
+ }
+ if(sessionStorage.getItem('eva-speak-next-reply')==='1'){
+   sessionStorage.removeItem('eva-speak-next-reply');
+   const latestReply=document.querySelector('.chat-message.assistant:last-of-type p');
+   if(latestReply&&'speechSynthesis' in window){
+     const speakReply=()=>{
+       const text=latestReply.textContent.trim();
+       if(!text)return;
+       window.speechSynthesis.cancel();
+       const utterance=new SpeechSynthesisUtterance(text);
+       utterance.lang='en-IN';utterance.rate=1.02;
+       const voices=window.speechSynthesis.getVoices();
+       const voice=voices.find(v=>/en-IN/i.test(v.lang))||voices.find(v=>/^en/i.test(v.lang));
+       if(voice)utterance.voice=voice;
+       window.speechSynthesis.speak(utterance);
+     };
+     if(window.speechSynthesis.getVoices().length)speakReply();
+     else window.speechSynthesis.onvoiceschanged=speakReply;
+   }
+ }
 </script>
 {% endblock %}
