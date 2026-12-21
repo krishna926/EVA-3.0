@@ -121,15 +121,30 @@
    catch(error){if(error.name!=='InvalidStateError')liveState('Could not start microphone: '+error.message);}
  }
  async function speakLive(text){
+   // Use the browser's local speech engine for live replies. This avoids a
+   // second, serial Gemini TTS request after every Gemini chat response.
+   if(!('speechSynthesis' in window)){
+     liveSpeaking=false;liveState('EVA replied in text. This browser has no speech synthesis; continuing to listen.');
+     if(liveActive)startRecognition();return;
+   }
+   window.speechSynthesis.cancel();
+   const chunks=String(text||'').match(/[^.!?]+[.!?]?/g)||[String(text||'')];
+   let index=0;
    liveSpeaking=true;liveState('EVA is speaking…');
-   try{
-     const body=new FormData();body.append('text',text);
-     const response=await fetch('/speak',{method:'POST',body,credentials:'same-origin'});
-     if(!response.ok)throw new Error(await response.text());
-     const url=URL.createObjectURL(await response.blob());liveAudio.src=url;
-     await liveAudio.play();
-     liveAudio.onended=()=>{URL.revokeObjectURL(url);liveSpeaking=false;if(liveActive)startRecognition();};
-   }catch(error){liveSpeaking=false;liveState('Voice playback unavailable. '+(error.message||''));if(liveActive)startRecognition();}
+   const speakNext=()=>{
+     if(!liveActive){liveSpeaking=false;return;}
+     if(index>=chunks.length){liveSpeaking=false;liveState('Listening… speak naturally.');startRecognition();return;}
+     const part=chunks[index++].trim();if(!part){speakNext();return;}
+     const utterance=new SpeechSynthesisUtterance(part);
+     utterance.lang='en-IN';utterance.rate=1.08;
+     const voices=window.speechSynthesis.getVoices();
+     const voice=voices.find(v=>/en-IN/i.test(v.lang))||voices.find(v=>/^en/i.test(v.lang));
+     if(voice)utterance.voice=voice;
+     utterance.onend=speakNext;
+     utterance.onerror=()=>{liveSpeaking=false;liveState('EVA replied in text. Voice playback could not start.');if(liveActive)startRecognition();};
+     window.speechSynthesis.speak(utterance);
+   };
+   speakNext();
  }
  async function sendLive(text){
    appendLiveMessage('user',text);liveState('EVA is thinking…');
