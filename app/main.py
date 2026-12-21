@@ -22,7 +22,12 @@ from .ai import chat, vision, speech, transcribe, video_analysis, format_documen
 BASE=Path(__file__).resolve().parent.parent
 Base.metadata.create_all(engine)
 app=FastAPI(title="EVA")
-app.add_middleware(SessionMiddleware, secret_key=os.getenv("SESSION_SECRET","CHANGE_ME"), https_only=os.getenv("COOKIE_SECURE","false").lower()=="true", same_site="lax")
+SESSION_SECRET = os.getenv("SESSION_SECRET")
+if not SESSION_SECRET:
+    if os.getenv("VERCEL"):
+        raise RuntimeError("SESSION_SECRET must be configured in Vercel Environment Variables.")
+    SESSION_SECRET = base64.urlsafe_b64encode(os.urandom(48)).decode("ascii")
+app.add_middleware(SessionMiddleware, secret_key=SESSION_SECRET, https_only=os.getenv("COOKIE_SECURE","false").lower()=="true", same_site="lax")
 app.mount("/static",StaticFiles(directory=BASE/"static"),name="static")
 tpl=Jinja2Templates(directory=BASE/"templates")
 pwd=CryptContext(schemes=["bcrypt"],deprecated="auto")
@@ -357,7 +362,7 @@ async def write_dictate(req:Request,audio:UploadFile=File(...),document_type:str
         raw=await audio.read()
         if mime not in allowed or not raw or len(raw)>15*1024*1024:
             return render(req,"document.html",user=u,transcript=None,draft=None,audio_uri=None,error="Upload a supported audio recording up to 15 MB.",confirmed=False)
-        transcript=transcribe(raw,mime)
+        transcript=await run_in_threadpool(transcribe,raw,mime)
         if transcript.startswith(("Gemini API error","Could not connect","Gemini is not configured")):
             return render(req,"document.html",user=u,transcript=None,draft=None,audio_uri=None,error=transcript,confirmed=False)
         draft=await run_in_threadpool(format_document,transcript,document_type,recipient,context)
