@@ -14,7 +14,7 @@
     <label>Document type<select name="document_type"><option>formal letter</option><option>informal letter</option><option>email</option><option>paragraph</option><option>form response</option><option>notes</option></select></label>
     <label>Recipient or address (optional)<input name="recipient" type="text" placeholder="Name and address, if known"></label>
     <label>Extra instructions (optional)<input name="context" type="text" placeholder="Purpose, tone or details to include"></label>
-    <label>Voice recording<input type="file" name="audio" accept="audio/*" required></label>
+    <label>Voice recording<input type="file" name="audio" accept="audio/*" capture="microphone" required></label>
     <button class="button-primary" type="submit">Transcribe and prepare draft ↗</button>
    </form>
   </section>
