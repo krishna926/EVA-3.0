@@ -446,3 +446,81 @@ body{font-family:'DM Sans',Inter,system-ui,sans-serif}
 .landing-rights strong{color:#eaf7ff}
 .landing-rights .rights-credit{margin-top:20px;padding-top:16px;border-top:1px solid rgba(255,255,255,.09);color:#7ddfff;font-size:11px;letter-spacing:.08em}
 @media(prefers-reduced-motion:reduce){.landing-rights,.landing-feature-card{animation:none!important;transition:none!important}}
+
+
+/* Introducing EVA — editorial copy beside the embedded introduction film */
+.eva-intro-film{
+  display:grid;
+  grid-template-columns:minmax(0,.82fr) minmax(0,1.18fr);
+  align-items:center;
+  gap:clamp(24px,4vw,54px);
+  margin:clamp(30px,5vw,64px) 0;
+  padding:clamp(24px,4vw,46px);
+  overflow:hidden;
+  border:1px solid rgba(116,203,245,.2);
+  border-radius:26px;
+  background:
+    radial-gradient(ellipse at 5% 5%,rgba(62,196,235,.12),transparent 48%),
+    linear-gradient(125deg,rgba(11,25,42,.98),rgba(18,17,42,.97));
+  box-shadow:0 22px 70px rgba(0,0,0,.22);
+}
+.eva-intro-copy{min-width:0}
+.eva-intro-copy h2{
+  margin:10px 0 8px;
+  color:#f0f7ff;
+  font:700 clamp(30px,4vw,48px)/1.08 'Space Grotesk',Inter,sans-serif;
+  letter-spacing:-.045em;
+}
+.eva-intro-script{
+  margin:8px 0 18px;
+  color:#83e4f5;
+  font:italic 500 clamp(25px,3vw,37px)/1.2 'Segoe Script','Brush Script MT',cursive;
+  letter-spacing:.015em;
+  text-shadow:0 0 26px rgba(92,220,245,.18);
+}
+.eva-intro-description{
+  max-width:520px;
+  color:#b2c2d5;
+  font-size:14px;
+  line-height:1.95;
+}
+.eva-intro-signoff{
+  margin-top:22px;
+  padding-left:15px;
+  border-left:2px solid #64d8ef;
+  color:#e1f5ff;
+  font:italic 500 16px/1.7 'Segoe Script','Brush Script MT',cursive;
+}
+.eva-intro-player-wrap{
+  min-width:0;
+  padding:12px;
+  border:1px solid rgba(127,202,241,.2);
+  border-radius:20px;
+  background:rgba(4,10,20,.72);
+  box-shadow:0 18px 45px rgba(0,0,0,.28);
+}
+.eva-intro-player-label{
+  display:flex;
+  align-items:center;
+  gap:9px;
+  padding:3px 4px 12px;
+  color:#9bb5cb;
+  font-size:10px;
+  font-weight:700;
+  letter-spacing:.15em;
+}
+.eva-intro-player{
+  display:block;
+  width:100%;
+  aspect-ratio:16/9;
+  border-radius:12px;
+  background:#030711;
+  object-fit:contain;
+}
+@media(max-width:820px){
+  .eva-intro-film{grid-template-columns:1fr;gap:24px}
+  .eva-intro-description{max-width:none}
+}
+@media(prefers-reduced-motion:reduce){
+  .eva-intro-film{scroll-behavior:auto}
+}
