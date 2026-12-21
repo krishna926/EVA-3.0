@@ -10,7 +10,7 @@
    <label>What should EVA do?<textarea name="question" rows="3">Create an accessible video transcript and description. Include the spoken words as accurately as possible, identify speakers when clear, describe important visual events, and organize the result into readable sections. Do not invent dialogue.</textarea></label>
    <button class="button-primary" type="submit">Analyze video ↗</button>
   </form>
-  {% if result %}<hr><h2>Video transcript &amp; description</h2><p class="answer">{{ result }}</p>{% if result_audio %}<h3>Listen to the video explanation</h3><audio controls preload="none" aria-label="Spoken video description"><source src="{{ result_audio }}" type="audio/wav"></audio>{% elif audio_error %}<p class="muted">Audio playback unavailable: {{ audio_error }}</p>{% endif %}{% endif %}
+  {% if result %}<hr><h2>Video transcript &amp; description</h2><p class="answer">{{ result }}</p><h3>Listen to the video explanation</h3><form method="post" action="/speak" target="_blank" class="voice-play"><input type="hidden" name="text" value="{{ result }}"><button class="text-link" type="submit">♫ Listen to explanation</button></form>{% endif %}
  </section>
 </div>
 {% endblock %}
