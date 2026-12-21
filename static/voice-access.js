@@ -14,13 +14,13 @@
   const visible=el=>!!el&&!el.disabled&&el.getAttribute('aria-hidden')!=='true'&&el.getClientRects().length>0;
   const clickNamed=name=>{
     const wanted=clean(name);
-    const candidates=[...document.querySelectorAll('button,a,[role="button"],input[type="submit"]')].filter(visible);
+    const candidates=[...document.querySelectorAll('button,a,label,[role="button"],input[type="submit"],input[type="file"],select')].filter(visible);
     const target=candidates.find(el=>clean(el.innerText||el.value||el.getAttribute('aria-label')||'')===wanted)
       ||candidates.find(el=>clean(el.innerText||el.value||el.getAttribute('aria-label')||'').includes(wanted));
     if(target){target.click();return true;}return false;
   };
   const readResult=()=>{
-    const el=document.querySelector('.answer,#hearing-result,#caption-output,.chat-window,.panel.narrow');
+    const el=document.querySelector('.answer,#hearing-result,#caption-output,.chat-window')||document.querySelector('main');
     if(el){window.EVAReadAloud(el.innerText);sayStatus('Reading the current result aloud.');return true;}return false;
   };
   async function execute(raw){
