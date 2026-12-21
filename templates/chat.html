@@ -50,7 +50,34 @@
          const response=await fetch('/api/transcribe',{method:'POST',body:data,credentials:'same-origin'});
          const result=await response.json();
          if(!response.ok)throw new Error(result.error||'Transcription failed.');
-         prompt.value=(prompt.value?prompt.value+' ':'')+result.transcript;prompt.focus();setStatus('Transcription ready. Review and press Send.');
+         const spoken=(result.transcript||'').trim();
+         const command=spoken.toLowerCase().replace(/[.!?,]/g,'').replace(/\\s+/g,' ').trim();
+         const routes=[
+           [/^(open|go to|show) (the )?(dashboard|home)$/, '/dashboard'],
+           [/^(open|go to|show) (the )?(vision|eva vision|image analysis)$/, '/vision'],
+           [/^(open|go to|show) (the )?(video|video intelligence)$/, '/video'],
+           [/^(open|go to|show) (the )?(hearing|hearing tools)$/, '/hearing'],
+           [/^(open|go to|show) (the )?(captions|live captions)$/, '/captions'],
+           [/^(open|go to|show) (the )?(settings|preferences)$/, '/settings'],
+           [/^(open|go to|show) (the )?(profile|my profile)$/, '/profile'],
+           [/^(open|go to|show) (the )?(document writer|voice document writer|write)$/, '/write'],
+           [/^(open|go to|show) (the )?(chat|assistant|ai assistant)$/, '/chat']
+         ];
+         const route=routes.find(([pattern])=>pattern.test(command));
+         if(route){setStatus('Opening '+route[1].replace('/','')+'…');window.location.assign(route[1]);return;}
+         if(/^(enable|turn on|switch to) dark mode$/.test(command)||/^dark mode$/.test(command)){
+           const form=document.createElement('form');form.method='post';form.action='/settings';
+           const theme=document.createElement('input');theme.type='hidden';theme.name='theme';theme.value='dark';form.appendChild(theme);
+           const accent=document.createElement('input');accent.type='hidden';accent.name='accent';accent.value='{{ user.accent or "#39d5ff" }}';form.appendChild(accent);
+           document.body.appendChild(form);setStatus('Enabling dark mode…');form.submit();return;
+         }
+         if(/^(enable|turn on|switch to) light mode$/.test(command)||/^light mode$/.test(command)){
+           const form=document.createElement('form');form.method='post';form.action='/settings';
+           const theme=document.createElement('input');theme.type='hidden';theme.name='theme';theme.value='light';form.appendChild(theme);
+           const accent=document.createElement('input');accent.type='hidden';accent.name='accent';accent.value='{{ user.accent or "#39d5ff" }}';form.appendChild(accent);
+           document.body.appendChild(form);setStatus('Enabling light mode…');form.submit();return;
+         }
+         prompt.value=(prompt.value?prompt.value+' ':'')+spoken;prompt.focus();setStatus('Voice captured. Press Send to ask EVA.');
        }catch(err){setStatus(err.message||'Could not transcribe audio.');}
        finally{button.disabled=false;active=false;recorder=null;stream=null;}
      };
