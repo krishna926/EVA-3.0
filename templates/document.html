@@ -5,7 +5,7 @@
  <div class="chat-heading"><div><p class="eyebrow">ACCESSIBLE VOICE WORKSPACE</p><h1>Write with your voice<span class="accent">.</span></h1><p class="muted">Dictate a letter, email, paragraph, note or form response. EVA prepares a draft, reads it back, and waits for your approval.</p></div><a class="button-ghost" href="/chat">← Back to EVA</a></div>
  {% if error %}<div class="voice-notice" role="alert">{{ error }}</div>{% endif %}
  {% if confirmed %}
-  <section class="panel narrow" role="status"><h2>Draft approved</h2><p>Your approval was received. The document is ready to download. EVA has not sent or submitted it anywhere.</p><a class="button-primary" href="{{ download_uri }}" download="eva-document.txt">Download approved document</a>{% if audio_uri %}<h3>Listen again</h3><audio controls preload="metadata" aria-label="Read-back of approved document"><source src="{{ audio_uri }}" type="audio/wav"></audio>{% endif %}</section>
+  <section class="panel narrow" role="status"><h2>Draft approved</h2><p>Your approval was received. The document is ready to download. EVA has not sent or submitted it anywhere.</p><a class="button-primary" href="{{ download_uri }}" download="eva-document.txt">Download approved document</a><h3>Listen again</h3><form method="post" action="/speak" target="_blank" class="voice-play"><input type="hidden" name="text" value="{{ draft }}"><button class="text-link" type="submit">♫ Read document aloud</button></form></section>
  {% else %}
   {% if not draft %}
   <section class="panel narrow">
@@ -22,7 +22,7 @@
   <section class="panel narrow">
    <h2>2. Review your draft</h2><p class="muted">EVA has formatted your spoken words. You can edit this text before approving it.</p>
    {% if transcript %}<details><summary>View original transcription</summary><p>{{ transcript }}</p></details>{% endif %}
-   {% if audio_uri %}<h3>Listen to EVA read the draft</h3><audio controls preload="metadata" aria-label="EVA reads your document draft"><source src="{{ audio_uri }}" type="audio/wav"></audio>{% endif %}
+   <h3>Listen to EVA read the draft</h3><form method="post" action="/speak" target="_blank" class="voice-play"><input type="hidden" name="text" value="{{ draft }}"><button class="text-link" type="submit">♫ Read draft aloud</button></form>
    <form class="stack" method="post" action="/write/approve" enctype="multipart/form-data">
     <label>Editable document<textarea name="content" rows="14" required>{{ draft }}</textarea></label>
     <h3>3. Confirm before saving</h3><p class="muted">For vision access, upload a short recording saying “I approve this draft”. For hearing access, use the approval button. Nothing is saved unless approval is confirmed.</p>
