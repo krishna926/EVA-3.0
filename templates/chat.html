@@ -20,6 +20,12 @@
     <button type="button" id="eva-hold-talk" class="hold-talk" aria-label="Hold to talk to EVA"><span class="mic-symbol">🎙</span><span><b>Hold to talk</b><small id="eva-mic-status">Press and hold to speak</small></span></button>
     <span class="voice-hint">Your speech is transcribed by Gemini. Review it before sending.</span>
   </div>
+  <section class="panel live-voice-panel" aria-label="Live voice conversation">
+    <div><b>Live conversation with EVA</b><p class="muted">Speak naturally. EVA answers aloud, then listens for your next turn.</p></div>
+    <div class="captions-actions"><button type="button" class="button-primary" id="eva-live-start">Start live voice</button><button type="button" class="button-ghost" id="eva-live-stop" disabled>Stop conversation</button></div>
+    <p id="eva-live-status" class="muted" role="status" aria-live="polite">Text chat is always available. Live voice requires microphone permission.</p>
+    <audio id="eva-live-audio" hidden></audio>
+  </section>
   <form class="voice-upload-form" method="post" action="/transcribe" enctype="multipart/form-data"><label for="chat-audio">Upload a voice recording to transcribe</label><input id="chat-audio" type="file" name="audio" accept="audio/*" capture="microphone" required><input type="hidden" name="cid" value="{{ chat.id if chat else '' }}"><button class="button-ghost" type="submit">Transcribe recording</button></form><div class="chat-tools-grid">
     <a class="chat-tool-card" href="/vision"><span>◉</span><b>Analyze an image</b><small>Explain photos, objects and text</small></a>
     <a class="chat-tool-card" href="/write"><span>▤</span><b>Write by voice</b><small>Letters, emails, paragraphs and forms</small></a><a class="chat-tool-card" href="/video"><span>▣</span><b>Summarize a video</b><small>Understand scenes and key events</small></a>
@@ -91,5 +97,60 @@
  button.addEventListener('pointercancel',stop);
  button.addEventListener('contextmenu',e=>e.preventDefault());
 })();
+
+ const liveStart=document.getElementById('eva-live-start');
+ const liveStop=document.getElementById('eva-live-stop');
+ const liveStatus=document.getElementById('eva-live-status');
+ const liveAudio=document.getElementById('eva-live-audio');
+ const chatForm=document.getElementById('eva-chat-form');
+ let liveRecognition=null,liveActive=false,liveSpeaking=false,liveCid=document.querySelector('#eva-chat-form input[name="cid"]')?.value||'';
+ const SpeechRecognition=window.SpeechRecognition||window.webkitSpeechRecognition;
+ function liveState(text){if(liveStatus)liveStatus.textContent=text;}
+ function appendLiveMessage(role,text){
+   const windowEl=document.querySelector('.chat-window');
+   const empty=windowEl?.querySelector('.chat-empty');if(empty)empty.remove();
+   const article=document.createElement('article');article.className='chat-message '+(role==='user'?'user':'assistant');
+   const small=document.createElement('small');small.textContent=role==='user'?'YOU':'EVA';
+   const p=document.createElement('p');p.textContent=text;article.append(small,p);windowEl?.appendChild(article);
+   if(windowEl)windowEl.scrollTop=windowEl.scrollHeight;
+ }
+ async function startRecognition(){
+   if(!liveActive||liveSpeaking||!liveRecognition)return;
+   try{liveRecognition.start();liveState('Listening… speak naturally.');}
+   catch(error){if(error.name!=='InvalidStateError')liveState('Could not start microphone: '+error.message);}
+ }
+ async function speakLive(text){
+   liveSpeaking=true;liveState('EVA is speaking…');
+   try{
+     const body=new FormData();body.append('text',text);
+     const response=await fetch('/speak',{method:'POST',body,credentials:'same-origin'});
+     if(!response.ok)throw new Error(await response.text());
+     const url=URL.createObjectURL(await response.blob());liveAudio.src=url;
+     await liveAudio.play();
+     liveAudio.onended=()=>{URL.revokeObjectURL(url);liveSpeaking=false;if(liveActive)startRecognition();};
+   }catch(error){liveSpeaking=false;liveState('Voice playback unavailable. '+(error.message||''));if(liveActive)startRecognition();}
+ }
+ async function sendLive(text){
+   appendLiveMessage('user',text);liveState('EVA is thinking…');
+   try{
+     const response=await fetch('/api/chat',{method:'POST',headers:{'Content-Type':'application/json'},credentials:'same-origin',body:JSON.stringify({prompt:text,cid:liveCid})});
+     const data=await response.json();if(!response.ok)throw new Error(data.error||'EVA could not respond.');
+     liveCid=String(data.cid);const cidInput=chatForm?.querySelector('input[name="cid"]');if(cidInput)cidInput.value=liveCid;
+     const url=new URL(window.location.href);url.searchParams.set('cid',liveCid);history.replaceState({},'',url);
+     appendLiveMessage('assistant',data.answer);await speakLive(data.answer);
+   }catch(error){liveState(error.message||'Live conversation failed.');if(liveActive)startRecognition();}
+ }
+ if(liveStart&&liveStop){
+   if(!SpeechRecognition){liveStart.disabled=true;liveState('Live speech recognition is not supported in this browser. Try Chrome or Edge; text chat remains available.');}
+   else{
+     liveRecognition=new SpeechRecognition();liveRecognition.lang='en-IN';liveRecognition.continuous=false;liveRecognition.interimResults=false;
+     liveRecognition.onresult=event=>{const spoken=event.results[event.results.length-1][0].transcript.trim();if(spoken)sendLive(spoken);};
+     liveRecognition.onerror=event=>{if(event.error==='not-allowed'){liveActive=false;liveStart.disabled=false;liveStop.disabled=true;liveState('Please allow microphone access in browser settings.');}else liveState('Microphone: '+event.error);};
+     liveRecognition.onend=()=>{if(liveActive&&!liveSpeaking)setTimeout(startRecognition,300);};
+     liveStart.addEventListener('click',()=>{liveActive=true;liveStart.disabled=true;liveStop.disabled=false;startRecognition();});
+     liveStop.addEventListener('click',()=>{liveActive=false;liveStart.disabled=false;liveStop.disabled=true;try{liveRecognition.stop();}catch(_){}liveAudio.pause();liveState('Live conversation stopped.');});
+   }
+ }
+
 </script>
 {% endblock %}
