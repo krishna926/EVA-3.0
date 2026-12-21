@@ -17,7 +17,7 @@ from passlib.context import CryptContext
 from authlib.integrations.starlette_client import OAuth
 from .db import Base, engine, SessionLocal
 from .models import User, Chat, Message
-from .ai import chat, vision, speech, transcribe, video_analysis, format_document
+from .ai import chat, vision, speech, transcribe, video_analysis, format_document, is_ai_error
 
 BASE=Path(__file__).resolve().parent.parent
 Base.metadata.create_all(engine)
@@ -255,7 +255,7 @@ async def visionpage_post(req:Request,image:UploadFile=File(...),question:str=Fo
     if mime not in ("image/jpeg","image/png","image/webp"):
         return render(req,"vision.html",user=user,result=None,error="Use JPG, PNG or WEBP.")
     result=await run_in_threadpool(vision,raw,mime,question)
-    if result.startswith(("Gemini API error","Gemini is not configured","Could not connect")):
+    if is_ai_error(result):
         return render(req,"vision.html",user=user,result=None,error=result)
     # Return the visual analysis immediately. Gemini TTS runs only after an explicit request.
     return render(req,"vision.html",user=user,result=result,error=None)
@@ -273,7 +273,7 @@ async def transcribe_api(req:Request,audio:UploadFile=File(...)):
     if not raw or len(raw)>15*1024*1024:
         return JSONResponse({"error":"Recording is empty or exceeds 15 MB."},status_code=413)
     transcript=await run_in_threadpool(transcribe,raw,mime)
-    if transcript.startswith(("Gemini ","Could not connect")):
+    if is_ai_error(transcript):
         return JSONResponse({"error":transcript},status_code=502)
     return JSONResponse({"transcript":transcript})
 
@@ -295,7 +295,7 @@ async def video_page_post(req:Request,video:UploadFile=File(...),question:str=Fo
     if not raw or len(raw)>20*1024*1024:
         return render(req,"video.html",user=user,result=None,error="Video must be non-empty and no larger than 20 MB.")
     result=await run_in_threadpool(video_analysis,raw,video.content_type,question)
-    if result.startswith(("Gemini API error","Gemini is not configured","Could not connect")):
+    if is_ai_error(result):
         return render(req,"video.html",user=user,result=None,error=result)
     # Video results remain text-only; no TTS request is started automatically.
     return render(req,"video.html",user=user,result=result,error=None)
@@ -336,7 +336,7 @@ async def transcribe_audio(req:Request,audio:UploadFile=File(...),cid:str|None=F
         user_for_render=u
         chat_for_render=c
     transcript=await run_in_threadpool(transcribe,raw,mime)
-    failed=transcript.startswith(("Gemini API error","Gemini is not configured","Could not connect"))
+    failed=is_ai_error(transcript)
     return render(req,"chat.html",user=user_for_render,chat=chat_for_render,messages=msgs,transcribed_text="" if failed else transcript,notice=transcript if failed else "Transcription ready. Review the text and press Send.")
 
 
@@ -355,7 +355,7 @@ async def write_voice_command(req:Request,instruction:str=Form(...),document_typ
         u=who(req,db)
         if not u: return RedirectResponse("/login",303)
     draft=await run_in_threadpool(format_document,instruction,document_type,"","Prepare a complete, editable draft from the user's spoken instruction. Do not send, submit, or claim the document has been sent.")
-    if draft.startswith(("Gemini API error","Gemini is not configured","Could not connect")):
+    if is_ai_error(draft):
         return render(req,"document.html",user=u,transcript=instruction,draft=None,audio_uri=None,error=draft,confirmed=False,document_type=document_type)
     return render(req,"document.html",user=u,transcript=instruction,draft=draft,audio_uri=None,error=None,confirmed=False,document_type=document_type)
 
@@ -370,10 +370,10 @@ async def write_dictate(req:Request,audio:UploadFile=File(...),document_type:str
     if mime not in allowed or not raw or len(raw)>15*1024*1024:
         return render(req,"document.html",user=user,transcript=None,draft=None,audio_uri=None,error="Upload a supported audio recording up to 15 MB.",confirmed=False)
     transcript=await run_in_threadpool(transcribe,raw,mime)
-    if transcript.startswith(("Gemini API error","Could not connect","Gemini is not configured")):
+    if is_ai_error(transcript):
         return render(req,"document.html",user=user,transcript=None,draft=None,audio_uri=None,error=transcript,confirmed=False)
     draft=await run_in_threadpool(format_document,transcript,document_type,recipient,context)
-    if draft.startswith(("Gemini API error","Gemini is not configured","Could not connect")):
+    if is_ai_error(draft):
         return render(req,"document.html",user=user,transcript=transcript,draft=None,audio_uri=None,error=draft,confirmed=False)
     return render(req,"document.html",user=user,transcript=transcript,draft=draft,audio_uri=None,error=None,confirmed=False,document_type=document_type,recipient=recipient,context=context)
 
