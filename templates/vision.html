@@ -1,1 +1,15 @@
-{% extends "base.html" %}{% block title %}Vision{% endblock %}{% block content %}<div class="tag">VISUAL INTELLIGENCE</div><h1>See through EVA.</h1><section class="panel narrow">{% if error %}<p class="error">{{error}}</p>{% endif %}<form class="stack" method="post" enctype="multipart/form-data"><label>Image<input type="file" name="image" accept="image/png,image/jpeg,image/webp" required></label><label>What do you want to know?<textarea name="question" rows="3">Describe this image clearly for someone who cannot see it. Mention the important objects, people, text and layout in a helpful order.</textarea></label><button class="btn">Analyze image</button></form>{% if result %}<hr><h2>Image description</h2><p class="answer">{{result}}</p><h3>Listen to the description</h3><form method="post" action="/speak" target="_blank" class="voice-play"><input type="hidden" name="text" value="{{ result }}"><button class="text-link" type="submit">♫ Listen to description</button></form>{% endif %}</section>{% endblock %}
+{% extends "base.html" %}{% block title %}Vision<script>
+document.addEventListener('DOMContentLoaded', () => {
+  const answer = document.querySelector('.answer');
+  if (answer) {
+    const button = document.createElement('button');
+    button.type = 'button'; button.className = 'text-link';
+    button.textContent = '▶ Play spoken image description';
+    button.addEventListener('click', () => window.EVAReadAloud ? window.EVAReadAloud(answer.innerText) : document.querySelector('form.voice-play')?.requestSubmit());
+    const heading = [...document.querySelectorAll('h3')].find(h => h.textContent.includes('Listen to the description'));
+    if (heading) heading.insertAdjacentElement('afterend', button);
+    if (new URLSearchParams(location.search).get('speak') === '1' && window.EVAReadAloud) window.EVAReadAloud(answer.innerText);
+  }
+});
+</script>
+{% endblock %}{% block content %}<div class="tag">VISUAL INTELLIGENCE</div><h1>See through EVA.</h1><section class="panel narrow">{% if error %}<p class="error">{{error}}</p>{% endif %}<form class="stack" method="post" enctype="multipart/form-data"><label>Image<input type="file" name="image" accept="image/png,image/jpeg,image/webp" required></label><label>What do you want to know?<textarea name="question" rows="3">Describe this image clearly for someone who cannot see it. Mention the important objects, people, text and layout in a helpful order.</textarea></label><button class="btn">Analyze image</button></form>{% if result %}<hr><h2>Image description</h2><p class="answer">{{result}}</p><h3>Listen to the description</h3><form method="post" action="/speak" target="_blank" class="voice-play"><input type="hidden" name="text" value="{{ result }}"><button class="text-link" type="submit">♫ Listen to description</button></form>{% endif %}</section>{% endblock %}
