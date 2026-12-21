@@ -38,3 +38,12 @@ Registration/login, Google OAuth sign-in, signed sessions, dashboard, saved conv
 
 ## Not yet ported
 Email verification/password reset, live microphone streaming, wake word, advanced memory/tool orchestration, maps, device control and full parity with every previous EVA feature. This is a functional foundation, not a finished feature-for-feature migration.
+
+
+## Accessibility features
+- Spoken image descriptions with an audio player for people with visual impairments.
+- Audio upload and speech-to-text for composing messages.
+- Video transcript and visual explanation displayed as readable text, with optional spoken playback.
+- Voice document writer for formal/informal letters, emails, paragraphs, notes and form responses.
+- Dictated drafts are read back for review; they are only prepared for download after an explicit approval button or a recognized spoken approval. EVA does not send or submit the document.
+- Audio upload controls offer the device microphone capture option where the browser supports it.
