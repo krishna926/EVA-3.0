@@ -16,6 +16,33 @@
     color: '#eaf7ff', border: '1px solid #39d5ff', font: '600 13px Inter,sans-serif',
     boxShadow: '0 8px 28px #0006', cursor: 'pointer'
   });
+  const languagePicker = document.createElement('select');
+  languagePicker.id = 'eva-global-voice-language';
+  languagePicker.setAttribute('aria-label', 'Voice recognition language');
+  [
+    ['en-IN', 'English'],
+    ['ta-IN', 'தமிழ்'],
+    ['hi-IN', 'हिन्दी']
+  ].forEach(([value, label]) => {
+    const option = document.createElement('option');
+    option.value = value;
+    option.textContent = label;
+    languagePicker.appendChild(option);
+  });
+  try {
+    const savedLanguage = localStorage.getItem('eva-global-voice-language');
+    if (savedLanguage && ['en-IN', 'ta-IN', 'hi-IN'].includes(savedLanguage)) languagePicker.value = savedLanguage;
+  } catch (_) {}
+  Object.assign(languagePicker.style, {
+    position: 'fixed', right: '148px', bottom: '18px', zIndex: '99999',
+    width: '104px', padding: '12px 8px', borderRadius: '999px',
+    background: '#10243a', color: '#eaf7ff', border: '1px solid #294b66',
+    font: '600 12px Inter,sans-serif'
+  });
+  languagePicker.addEventListener('change', () => {
+    try { localStorage.setItem('eva-global-voice-language', languagePicker.value); } catch (_) {}
+  });
+
   const status = document.createElement('div');
   status.id = 'eva-global-voice-status';
   status.setAttribute('role', 'status');
@@ -26,7 +53,7 @@
     color: '#eaf7ff', border: '1px solid #294b66', font: '500 12px Inter,sans-serif',
     boxShadow: '0 8px 28px #0006', maxWidth: 'min(88vw,340px)', display: 'none'
   });
-  document.body.append(button, status);
+  document.body.append(languagePicker, button, status);
 
   let recognition = null;
   let recording = false;
@@ -149,7 +176,9 @@
     const route = routes.find(([pattern]) => pattern.test(phrase));
     if (route) { navigate(route[1], route[2]); return; }
     if (/^(read|read aloud|speak|describe|explain) (this|the result|the document|the transcript|the page|it)$/.test(phrase)
-        || phrase === 'read everything aloud' || phrase === 'read this page') {
+        || phrase === 'read everything aloud' || phrase === 'read this page'
+        || ['பக்கத்தை படி', 'இந்த பக்கத்தை படி', 'இத படி', 'இந்த பக்கத்தை வாசி',
+            'पेज पढ़ो', 'इस पेज को पढ़ो', 'इसे पढ़ो', 'पढ़कर सुनाओ'].includes(phrase)) {
       if (!readPage()) setStatus('There is no page content to read.');
       return;
     }
@@ -195,7 +224,7 @@
     button.textContent = '■ Stop listening';
     button.setAttribute('aria-pressed', 'true');
     recognition = new SpeechRecognition();
-    recognition.lang = 'en-IN';
+    recognition.lang = languagePicker.value;
     recognition.continuous = true;
     recognition.interimResults = false;
     recognition.onresult = event => {
