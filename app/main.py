@@ -85,6 +85,14 @@ async def google_login(req:Request):
     if not os.getenv("GOOGLE_CLIENT_ID") or not os.getenv("GOOGLE_CLIENT_SECRET"):
         return render(req,"auth.html",mode="login",error="Google Sign-In is not configured yet. Please use email and password.")
     redirect_uri=os.getenv("GOOGLE_REDIRECT_URI") or str(req.url_for("google_callback"))
+    # Keep the OAuth start and callback on the same canonical host. Starting
+    # on a Vercel preview/alias host but returning to the production callback
+    # loses the host-only session cookie and causes the first sign-in attempt
+    # to fail state validation.
+    callback_host=urlsplit(redirect_uri).netloc
+    if callback_host and req.url.netloc.lower()!=callback_host.lower():
+        canonical_origin=f"{urlsplit(redirect_uri).scheme}://{callback_host}"
+        return RedirectResponse(f"{canonical_origin}/auth/google",status_code=307)
     return await oauth.google.authorize_redirect(req,redirect_uri,prompt="select_account")
 
 @app.get("/auth/google/callback",name="google_callback")
