@@ -1,6 +1,7 @@
 (() => {
   if (window.__evaGlobalVoiceInstalled) return;
   window.__evaGlobalVoiceInstalled = true;
+  if (!document.querySelector('#main-content')) return;
 
   const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
   const button = document.createElement('button');
@@ -105,7 +106,7 @@
   };
 
   const clean = value => String(value || '').toLowerCase()
-    .replace(/[^\\p{L}\\p{N}\\s]/gu, ' ').replace(/\\s+/g, ' ').trim();
+    .replace(/[^\p{L}\p{N}\s]/gu, ' ').replace(/\s+/g, ' ').trim();
   const navigate = (path, message) => {
     try { sessionStorage.setItem('eva-voice-announcement', message); } catch (_) {}
     location.assign(path);
