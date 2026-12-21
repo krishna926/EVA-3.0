@@ -1,4 +1,4 @@
-import os, base64, io, wave, time, email.utils
+import os, base64, io, wave, time, email.utils, random
 import requests
 from threading import local
 from requests.adapters import HTTPAdapter
@@ -79,12 +79,12 @@ def _retry_delay(response, attempt):
     return min(4.0, 0.8 * (2 ** attempt))
 
 
-def _post(model, payload, timeout=90):
+def _post(model, payload, timeout=90, max_retries=MAX_RETRIES):
     key = os.getenv("GEMINI_API_KEY")
     if not key:
         return None, "EVA's AI service is not configured yet. Please contact the administrator."
 
-    for attempt in range(MAX_RETRIES + 1):
+    for attempt in range(max_retries + 1):
         response = None
         try:
             response = _http_session().post(
@@ -112,11 +112,11 @@ def _post(model, payload, timeout=90):
                 term in detail_lower
                 for term in ("per day", "daily limit", "billing", "spend limit", "check your plan")
             )
-            should_retry = status in RETRYABLE_STATUS and not hard_quota and attempt < MAX_RETRIES
+            should_retry = status in RETRYABLE_STATUS and not hard_quota and attempt < max_retries
             # Keep diagnostics useful without exposing prompts, API keys, or raw provider payloads.
             print(f"Gemini request failed: HTTP {status}; retry={should_retry}; attempt={attempt + 1}")
             if should_retry:
-                time.sleep(_retry_delay(response, attempt))
+                time.sleep(_retry_delay(response, attempt) + random.uniform(0.0, 0.25))
                 continue
             return None, _error_message(status, detail)
 
@@ -124,7 +124,7 @@ def _post(model, payload, timeout=90):
             should_retry = attempt < MAX_RETRIES
             print(f"Gemini connection issue: {type(exc).__name__}; retry={should_retry}; attempt={attempt + 1}")
             if should_retry:
-                time.sleep(min(4.0, 0.8 * (2 ** attempt)))
+                time.sleep(min(4.0, 0.8 * (2 ** attempt)) + random.uniform(0.0, 0.25))
                 continue
             return None, "EVA couldn't reach Gemini just now. Please check your connection and try again."
 
@@ -161,7 +161,7 @@ def chat(prompt, history):
         "contents": contents,
         "generationConfig": {"temperature": 0.4, "maxOutputTokens": 512}
     }
-    data, error = _post(TEXT_MODEL, payload, timeout=45)
+    data, error = _post(TEXT_MODEL, payload, timeout=35, max_retries=1)
     return error or _text(data)
 
 
@@ -193,7 +193,7 @@ def speech(text):
             "speechConfig": {"voiceConfig": {"prebuiltVoiceConfig": {"voiceName": os.getenv("GEMINI_TTS_VOICE", "Kore")}}},
         },
     }
-    result, error = _post(TTS_MODEL, payload, timeout=120)
+    result, error = _post(TTS_MODEL, payload, timeout=120, max_retries=1)
     if error:
         return None, error
     try:
