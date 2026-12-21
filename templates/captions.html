@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}Live Captions{% endblock %}
+{% block content %}
+<div class="chat-layout captions-page">
+  <div class="chat-heading"><div><p class="eyebrow">HEARING ACCESSIBILITY</p><h1>Live captions<span class="accent">.</span></h1><p class="muted">Turn nearby speech into readable text. Captions run through your browser's speech recognition support.</p></div><a class="button-ghost" href="/dashboard">← Workspace</a></div>
+  <section class="panel captions-panel">
+    <div class="captions-toolbar">
+      <label>Recognition language<select id="caption-language"><option value="en-IN">English (India)</option><option value="ta-IN">தமிழ்</option><option value="hi-IN">हिन्दी</option><option value="en-US">English (US)</option></select></label>
+      <div class="captions-actions"><button class="button-primary" id="caption-start" type="button">Start captions</button><button class="button-ghost" id="caption-stop" type="button" disabled>Stop</button><button class="button-ghost" id="caption-clear" type="button">Clear</button></div>
+    </div>
+    <p id="caption-status" class="muted" role="status" aria-live="polite">Microphone is off.</p>
+    <div id="caption-output" class="caption-output" aria-live="polite"><span class="caption-placeholder">Your live captions will appear here.</span></div>
+    <p id="caption-error" class="voice-notice" hidden></p>
+    <p class="muted captions-privacy">Microphone access is requested only after you press Start. Browser speech recognition availability and processing depend on your browser and device. Stop whenever you want.</p>
+  </section>
+</div>
+<script src="/static/captions.js" defer></script>
+{% endblock %}

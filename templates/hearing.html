@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block title %}Hearing Tools{% endblock %}
+{% block content %}
+<div class="chat-layout">
+ <div class="chat-heading"><div><p class="eyebrow">HEARING ACCESSIBILITY</p><h1>Hearing tools<span class="accent">.</span></h1><p class="muted">Convert spoken audio into readable text. Upload a recording or record a short clip with your microphone.</p></div><a class="button-ghost" href="/dashboard">← Workspace</a></div>
+ <section class="panel narrow">
+  <div class="stack">
+   <label>Upload audio recording<input id="hearing-file" type="file" accept="audio/*" capture="microphone"></label>
+   <div class="captions-actions"><button class="button-primary" id="hearing-transcribe" type="button">Transcribe audio</button><button class="button-ghost" id="hearing-record" type="button">Record from microphone</button><button class="button-ghost" id="hearing-stop" type="button" disabled>Stop recording</button></div>
+   <p id="hearing-status" class="muted" role="status" aria-live="polite">Ready for audio.</p>
+   <audio id="hearing-playback" controls hidden></audio>
+   <div><label for="hearing-result">Transcript</label><textarea id="hearing-result" rows="9" placeholder="Your transcript will appear here. You can edit and copy it."></textarea></div>
+   <div class="captions-actions"><button class="button-ghost" id="hearing-copy" type="button">Copy transcript</button><button class="button-ghost" id="hearing-clear" type="button">Clear</button></div>
+   <p id="hearing-error" class="voice-notice" hidden></p>
+  </div>
+ </section>
+</div>
+<script src="/static/hearing.js" defer></script>
+{% endblock %}
