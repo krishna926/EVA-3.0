@@ -157,7 +157,7 @@
      liveRecognition.onend=()=>{if(liveActive&&!liveSpeaking&&!liveThinking)setTimeout(startRecognition,300);};
      liveStart.addEventListener('click',()=>{liveActive=true;liveStart.disabled=true;liveStop.disabled=false;startRecognition();});
      if (location.hash === '#live-voice') liveStart.click();
-     liveStop.addEventListener('click',()=>{liveActive=false;liveStart.disabled=false;liveStop.disabled=true;try{liveRecognition.stop();}catch(_){}liveAudio.pause();liveState('Live conversation stopped.');});
+     liveStop.addEventListener('click',()=>{liveActive=false;liveStart.disabled=false;liveStop.disabled=true;try{liveRecognition.stop();}catch(_){}if(typeof window.EVAStopSpeaking==='function')window.EVAStopSpeaking();else liveAudio.pause();liveState('Live conversation stopped.');});
    }
  }
 
