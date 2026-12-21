@@ -241,7 +241,7 @@ async def transcribe_audio(req:Request,audio:UploadFile=File(...),cid:str|None=F
             return render(req,"chat.html",user=u,chat=c,messages=[],transcribed_text="",notice="Audio must be non-empty and no larger than 15 MB.")
         transcript=transcribe(raw,mime)
         msgs=db.scalars(select(Message).where(Message.chat_id==c.id).order_by(Message.id)).all() if c else []
-        failed=transcript.startswith("Gemini ") or transcript.startswith("Could not connect")
+        failed=transcript.startswith(("Gemini API error","Gemini is not configured","Could not connect"))
         return render(req,"chat.html",user=u,chat=c,messages=msgs,transcribed_text="" if failed else transcript,notice=transcript if failed else "Transcription ready. Review the text and press Send.")
 
 
@@ -265,7 +265,9 @@ async def write_dictate(req:Request,audio:UploadFile=File(...),document_type:str
         if transcript.startswith(("Gemini API error","Could not connect","Gemini is not configured")):
             return render(req,"document.html",user=u,transcript=None,draft=None,audio_uri=None,error=transcript,confirmed=False)
         draft=format_document(transcript,document_type,recipient,context)
-        audio,error=audio_uri(draft) if draft and not draft.startswith("Gemini API error") else (None,None)
+        if draft.startswith(("Gemini API error","Gemini is not configured","Could not connect")):
+            return render(req,"document.html",user=u,transcript=transcript,draft=None,audio_uri=None,error=draft,confirmed=False)
+        audio,error=audio_uri(draft)
         return render(req,"document.html",user=u,transcript=transcript,draft=draft,audio_uri=audio,error=error,confirmed=False,document_type=document_type,recipient=recipient,context=context)
 
 @app.post("/write/approve",response_class=HTMLResponse)
