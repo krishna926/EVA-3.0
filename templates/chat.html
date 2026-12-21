@@ -191,12 +191,15 @@
      else sessionStorage.removeItem('eva-speak-next-reply');
    });
  }
- if(sessionStorage.getItem('eva-speak-next-reply')==='1'){
+ const speakSavedReply=()=>{
+   if(sessionStorage.getItem('eva-speak-next-reply')!=='1')return;
    sessionStorage.removeItem('eva-speak-next-reply');
    const latestReply=document.querySelector('.chat-message.assistant:last-of-type p');
    if(latestReply&&typeof window.EVAReadAloud==='function'){
      window.EVAReadAloud(latestReply.textContent.trim());
    }
- }
+ };
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',speakSavedReply,{once:true});
+ else speakSavedReply();
 </script>
 {% endblock %}
