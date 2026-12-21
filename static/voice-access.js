@@ -105,6 +105,8 @@
     }
   };
 
+  window.EVAStopSpeaking = stopSpeaking;
+
   const clean = value => String(value || '').toLowerCase()
     .replace(/[^\p{L}\p{N}\s]/gu, ' ').replace(/\s+/g, ' ').trim();
   const navigate = (path, message) => {
