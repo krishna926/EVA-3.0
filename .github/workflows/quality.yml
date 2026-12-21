@@ -62,9 +62,9 @@ jobs:
 
           for template in Path("templates").glob("*.html"):
               source = template.read_text(encoding="utf-8")
-              for index, match in enumerate(re.finditer(r"<script[^>]*>([\\s\\S]*?)</script>", source), 1):
-                  script = re.sub(r"\\{\\{[\\s\\S]*?\\}\\}", "EVA_TEMPLATE_VALUE", match.group(1))
-                  script = re.sub(r"\\{%[\\s\\S]*?%\\}", "", script)
+              for index, match in enumerate(re.finditer(r"<script[^>]*>([\s\S]*?)</script>", source), 1):
+                  script = re.sub(r"\{\{[\s\S]*?\}\}", "EVA_TEMPLATE_VALUE", match.group(1))
+                  script = re.sub(r"\{%[\s\S]*?%\}", "", script)
                   with tempfile.NamedTemporaryFile("w", suffix=".js", encoding="utf-8") as handle:
                       handle.write(script)
                       handle.flush()
