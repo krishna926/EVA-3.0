@@ -320,10 +320,15 @@ async def transcribe_audio(req:Request,audio:UploadFile=File(...),cid:str|None=F
         raw=await audio.read()
         if not raw or len(raw)>15*1024*1024:
             return render(req,"chat.html",user=u,chat=c,messages=[],transcribed_text="",notice="Audio must be non-empty and no larger than 15 MB.")
-        transcript=transcribe(raw,mime)
+        user_id=u.id
         msgs=db.scalars(select(Message).where(Message.chat_id==c.id).order_by(Message.id)).all() if c else []
-        failed=transcript.startswith(("Gemini API error","Gemini is not configured","Could not connect"))
-        return render(req,"chat.html",user=u,chat=c,messages=msgs,transcribed_text="" if failed else transcript,notice=transcript if failed else "Transcription ready. Review the text and press Send.")
+        transcript_context=[{"role":m.role,"content":m.content} for m in msgs]
+        chat_id_for_render=c.id if c else None
+        user_for_render=u
+        chat_for_render=c
+    transcript=await run_in_threadpool(transcribe,raw,mime)
+    failed=transcript.startswith(("Gemini API error","Gemini is not configured","Could not connect"))
+    return render(req,"chat.html",user=user_for_render,chat=chat_for_render,messages=msgs,transcribed_text="" if failed else transcript,notice=transcript if failed else "Transcription ready. Review the text and press Send.")
 
 
 @app.get("/write",response_class=HTMLResponse)
