@@ -45,6 +45,25 @@ def _error_message(status, detail=""):
     return "EVA couldn't complete that AI request just now. Please try again."
 
 
+def is_ai_error(message):
+    """Identify friendly provider-failure messages so routes render them as errors."""
+    prefixes = (
+        "EVA's AI service is not configured",
+        "I couldn't process that request",
+        "EVA's AI connection needs attention",
+        "The selected Gemini service",
+        "That request is too large for Gemini",
+        "EVA has reached the Gemini usage allowance",
+        "Gemini is receiving too many requests",
+        "Gemini is temporarily busy",
+        "EVA couldn't complete that AI request",
+        "EVA couldn't reach Gemini",
+        "Gemini returned an unexpected response",
+        "Gemini returned an empty response",
+    )
+    return isinstance(message, str) and message.startswith(prefixes)
+
+
 def _retry_delay(response, attempt):
     """Honor a short Retry-After hint, otherwise use capped exponential backoff."""
     retry_after = response.headers.get("Retry-After") if response is not None else None
