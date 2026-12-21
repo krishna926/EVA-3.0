@@ -176,8 +176,9 @@ async def visionpage_post(req:Request,image:UploadFile=File(...),question:str=Fo
         if len(raw)>8*1024*1024: return render(req,"vision.html",user=u,result=None,error="Image limit is 8 MB.")
         if image.content_type not in ("image/jpeg","image/png","image/webp"): return render(req,"vision.html",user=u,result=None,error="Use JPG, PNG or WEBP.")
         result=vision(raw,image.content_type,question)
-        audio,error=audio_uri(result) if result and not result.startswith(("Gemini API error","Gemini is not configured","Could not connect")) else (None,None)
-        return render(req,"vision.html",user=u,result=result,result_audio=audio,audio_error=error,error=None)
+        # Return the visual analysis immediately. TTS is generated only if the user
+        # explicitly requests playback, avoiding a second serial Gemini request.
+        return render(req,"vision.html",user=u,result=result,error=None)
 
 
 @app.post("/api/transcribe")
@@ -214,8 +215,8 @@ async def video_page_post(req:Request,video:UploadFile=File(...),question:str=Fo
         if not raw or len(raw)>20*1024*1024:
             return render(req,"video.html",user=u,result=None,error="Video must be non-empty and no larger than 20 MB.")
         result=video_analysis(raw,video.content_type,question)
-        audio,error=audio_uri(result) if result and not result.startswith("Gemini API error") else (None,None)
-        return render(req,"video.html",user=u,result=result,result_audio=audio,audio_error=error,error=None)
+        # Do not hold the video result while a separate TTS request runs.
+        return render(req,"video.html",user=u,result=result,error=None)
 
 @app.get("/settings",response_class=HTMLResponse)
 def settings(req:Request):
@@ -276,8 +277,8 @@ async def write_dictate(req:Request,audio:UploadFile=File(...),document_type:str
         draft=format_document(transcript,document_type,recipient,context)
         if draft.startswith(("Gemini API error","Gemini is not configured","Could not connect")):
             return render(req,"document.html",user=u,transcript=transcript,draft=None,audio_uri=None,error=draft,confirmed=False)
-        audio,error=audio_uri(draft)
-        return render(req,"document.html",user=u,transcript=transcript,draft=draft,audio_uri=audio,error=error,confirmed=False,document_type=document_type,recipient=recipient,context=context)
+        # Formatting is the critical path; read-aloud is requested separately.
+        return render(req,"document.html",user=u,transcript=transcript,draft=draft,audio_uri=None,error=None,confirmed=False,document_type=document_type,recipient=recipient,context=context)
 
 @app.post("/write/approve",response_class=HTMLResponse)
 async def write_approve(req:Request,content:str=Form(...),approval_audio:UploadFile|None=File(None),approval_text:str=Form("")):
@@ -298,8 +299,7 @@ async def write_approve(req:Request,content:str=Form(...),approval_audio:UploadF
         if not approved:
             return render(req,"document.html",user=u,transcript=None,draft=content,audio_uri=None,error="Approval was not detected. Nothing has been saved. Please use the approval button or record a clear approval phrase.",confirmed=False)
         encoded=base64.b64encode(content.encode("utf-8")).decode("ascii")
-        audio,error=audio_uri(content)
-        return render(req,"document.html",user=u,transcript=None,draft=content,audio_uri=audio,error=error,confirmed=True,download_uri="data:text/plain;charset=utf-8;base64,"+encoded)
+        return render(req,"document.html",user=u,transcript=None,draft=content,audio_uri=None,error=None,confirmed=True,download_uri="data:text/plain;charset=utf-8;base64,"+encoded)
 
 @app.post("/speak")
 def speak(req:Request,text:str=Form(...)):
