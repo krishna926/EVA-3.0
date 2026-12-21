@@ -1,0 +1,56 @@
+name: EVA quality checks
+
+on:
+  push:
+    branches:
+      - main
+      - feature/global-voice-assistant
+  pull_request:
+    branches:
+      - main
+
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: eva_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d eva_test"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      DATABASE_URL: postgresql+psycopg://postgres:postgres@localhost:5432/eva_test
+      SESSION_SECRET: eva-ci-only-session-secret-change-before-production-0123456789
+      COOKIE_SECURE: "false"
+      GEMINI_API_KEY: ci-placeholder-not-used
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - name: Install Python dependencies
+        run: python -m pip install --upgrade pip && pip install -r requirements.txt
+      - name: Compile Python modules
+        run: python -m compileall -q app api tests
+      - name: Check JavaScript syntax
+        run: |
+          for file in static/*.js; do
+            node --check "$file"
+          done
+      - name: Smoke-test authentication and workspace pages
+        run: python -m unittest discover -s tests -v
