@@ -306,3 +306,10 @@ def captions_page(req:Request):
     with SessionLocal() as db:
         u=who(req,db)
         return RedirectResponse("/login",303) if not u else render(req,"captions.html",user=u)
+
+
+@app.get("/hearing",response_class=HTMLResponse)
+def hearing_page(req:Request):
+    with SessionLocal() as db:
+        u=who(req,db)
+        return RedirectResponse("/login",303) if not u else render(req,"hearing.html",user=u)
