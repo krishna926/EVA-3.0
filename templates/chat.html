@@ -104,7 +104,7 @@
  const liveStatus=document.getElementById('eva-live-status');
  const liveAudio=document.getElementById('eva-live-audio');
  const chatForm=document.getElementById('eva-chat-form');
- let liveRecognition=null,liveActive=false,liveSpeaking=false,liveCid=document.querySelector('#eva-chat-form input[name="cid"]')?.value||'';
+ let liveRecognition=null,liveActive=false,liveSpeaking=false,liveThinking=false,liveCid=document.querySelector('#eva-chat-form input[name="cid"]')?.value||'';
  const SpeechRecognition=window.SpeechRecognition||window.webkitSpeechRecognition;
  function liveState(text){if(liveStatus)liveStatus.textContent=text;}
  function appendLiveMessage(role,text){
@@ -116,7 +116,7 @@
    if(windowEl)windowEl.scrollTop=windowEl.scrollHeight;
  }
  async function startRecognition(){
-   if(!liveActive||liveSpeaking||!liveRecognition)return;
+   if(!liveActive||liveSpeaking||liveThinking||!liveRecognition)return;
    try{liveRecognition.start();liveState('Listening… speak naturally.');}
    catch(error){if(error.name!=='InvalidStateError')liveState('Could not start microphone: '+error.message);}
  }
@@ -147,15 +147,15 @@
    speakNext();
  }
  async function sendLive(text){
-   appendLiveMessage('user',text);liveState('EVA is thinking…');
+   appendLiveMessage('user',text);liveThinking=true;liveState('EVA is thinking…');
    try{
      const response=await fetch('/api/chat',{method:'POST',headers:{'Content-Type':'application/json'},credentials:'same-origin',body:JSON.stringify({prompt:text,cid:liveCid})});
      const data=await response.json();if(!response.ok)throw new Error(data.error||'EVA could not respond.');
-     if(data.action){liveState('Opening '+data.action.replace('/','')+'…');window.location.assign(data.action+(data.action==='/chat'?'#live-voice':''));return;}
-     liveCid=String(data.cid);const cidInput=chatForm?.querySelector('input[name="cid"]');if(cidInput)cidInput.value=liveCid;
+     if(data.action){liveThinking=false;liveState('Opening '+data.action.replace('/','')+'…');window.location.assign(data.action+(data.action==='/chat'?'#live-voice':''));return;}
+     liveThinking=false;liveCid=String(data.cid);const cidInput=chatForm?.querySelector('input[name="cid"]');if(cidInput)cidInput.value=liveCid;
      const url=new URL(window.location.href);url.searchParams.set('cid',liveCid);history.replaceState({},'',url);
      appendLiveMessage('assistant',data.answer);await speakLive(data.answer);
-   }catch(error){liveState(error.message||'Live conversation failed.');if(liveActive)startRecognition();}
+   }catch(error){liveThinking=false;liveState(error.message||'Live conversation failed.');if(liveActive)startRecognition();}
  }
  if(liveStart&&liveStop){
    if(!SpeechRecognition){liveStart.disabled=true;liveState('Live speech recognition is not supported in this browser. Try Chrome or Edge; text chat remains available.');}
@@ -163,7 +163,7 @@
      liveRecognition=new SpeechRecognition();liveRecognition.lang='en-IN';liveRecognition.continuous=false;liveRecognition.interimResults=false;
      liveRecognition.onresult=event=>{const spoken=event.results[event.results.length-1][0].transcript.trim();if(spoken)sendLive(spoken);};
      liveRecognition.onerror=event=>{if(event.error==='not-allowed'){liveActive=false;liveStart.disabled=false;liveStop.disabled=true;liveState('Please allow microphone access in browser settings.');}else liveState('Microphone: '+event.error);};
-     liveRecognition.onend=()=>{if(liveActive&&!liveSpeaking)setTimeout(startRecognition,300);};
+     liveRecognition.onend=()=>{if(liveActive&&!liveSpeaking&&!liveThinking)setTimeout(startRecognition,300);};
      liveStart.addEventListener('click',()=>{liveActive=true;liveStart.disabled=true;liveStop.disabled=false;startRecognition();});
      if (location.hash === '#live-voice') liveStart.click();
      liveStop.addEventListener('click',()=>{liveActive=false;liveStart.disabled=false;liveStop.disabled=true;try{liveRecognition.stop();}catch(_){}liveAudio.pause();liveState('Live conversation stopped.');});
