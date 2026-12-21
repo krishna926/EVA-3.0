@@ -320,10 +320,7 @@ async def transcribe_audio(req:Request,audio:UploadFile=File(...),cid:str|None=F
         raw=await audio.read()
         if not raw or len(raw)>15*1024*1024:
             return render(req,"chat.html",user=u,chat=c,messages=[],transcribed_text="",notice="Audio must be non-empty and no larger than 15 MB.")
-        user_id=u.id
         msgs=db.scalars(select(Message).where(Message.chat_id==c.id).order_by(Message.id)).all() if c else []
-        transcript_context=[{"role":m.role,"content":m.content} for m in msgs]
-        chat_id_for_render=c.id if c else None
         user_for_render=u
         chat_for_render=c
     transcript=await run_in_threadpool(transcribe,raw,mime)
