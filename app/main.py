@@ -299,3 +299,10 @@ def speak(req:Request,text:str=Form(...)):
     audio,error=speech(text)
     if error: return HTMLResponse(error,503)
     return Response(audio,media_type="audio/wav",headers={"Content-Disposition":"inline; filename=eva-response.wav"})
+
+
+@app.get("/captions",response_class=HTMLResponse)
+def captions_page(req:Request):
+    with SessionLocal() as db:
+        u=who(req,db)
+        return RedirectResponse("/login",303) if not u else render(req,"captions.html",user=u)
