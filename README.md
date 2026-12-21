@@ -47,3 +47,17 @@ Email verification/password reset, live microphone streaming, wake word, advance
 - Voice document writer for formal/informal letters, emails, paragraphs, notes and form responses.
 - Dictated drafts are read back for review; they are only prepared for download after an explicit approval button or a recognized spoken approval. EVA does not send or submit the document.
 - Audio upload controls offer the device microphone capture option where the browser supports it.
+
+
+## EVA 3.0 accessibility workspace
+- Gemini AI Assistant with saved conversations.
+- EVA Vision for image understanding and spoken descriptions.
+- Video Intelligence for accessible video explanations and spoken summaries.
+- Hearing Tools for audio upload/microphone recording and speech transcription.
+- Live Captions for browser-supported live speech captions.
+- Speech-to-Text in chat and Hearing Tools; Text-to-Speech for EVA responses and descriptions.
+- Voice Document Writer for dictated letters, emails, paragraphs, notes and form responses, with explicit approval before download.
+- Account profile, Google/email authentication, per-account dark/light theme and accent preference.
+- Scrollbar appearance preference stored locally in the browser.
+- Browser Screen Reader is intentionally excluded from this build.
+- EVA logo and favicon are provided across the public/authenticated shell.
