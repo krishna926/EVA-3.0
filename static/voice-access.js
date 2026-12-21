@@ -9,7 +9,25 @@
   Object.assign(status.style,{position:'fixed',right:'18px',bottom:'18px',zIndex:'99999',padding:'11px 15px',borderRadius:'12px',background:'#101a2b',color:'#eaf7ff',border:'1px solid #39d5ff',font:'600 13px Inter,sans-serif',boxShadow:'0 8px 28px #0006',maxWidth:'min(88vw,340px)'});
   document.body.appendChild(status);
   let recognition=null,held=false,transcript='',busy=false;
-  const sayStatus=(message,speak=false)=>{status.textContent=message;if(speak&&window.EVAReadAloud)window.EVAReadAloud(message);};
+  const speakText=message=>{
+    if(!('speechSynthesis' in window)||!message)return;
+    window.speechSynthesis.cancel();
+    const utterance=new SpeechSynthesisUtterance(message);
+    utterance.lang='en-IN';utterance.rate=1.02;
+    const voices=window.speechSynthesis.getVoices();
+    const voice=voices.find(v=>/en-IN/i.test(v.lang))||voices.find(v=>/^en/i.test(v.lang));
+    if(voice)utterance.voice=voice;
+    window.speechSynthesis.speak(utterance);
+  };
+  const sayStatus=(message,speak=false)=>{status.textContent=message;if(speak)speakText(message);};
+  const navigateWithAnnouncement=(path,message)=>{
+    try{sessionStorage.setItem('eva-voice-announcement',message);}catch(_){}
+    location.assign(path);
+  };
+  try{
+    const announcement=sessionStorage.getItem('eva-voice-announcement');
+    if(announcement){sessionStorage.removeItem('eva-voice-announcement');sayStatus(announcement,true);}
+  }catch(_){}
   const clean=value=>String(value||'').toLowerCase().replace(/[^\p{L}\p{N}\s]/gu,' ').replace(/\s+/g,' ').trim();
   const visible=el=>!!el&&!el.disabled&&el.getAttribute('aria-hidden')!=='true'&&el.getClientRects().length>0;
   const clickNamed=name=>{
@@ -37,7 +55,7 @@
       [/^(open|go to|show|take me to) (the )?(document writer|voice document writer|write)$/,'/write','Opening Voice Document Writer.']
     ];
     const route=nav.find(([pattern])=>pattern.test(phrase));
-    if(route){sayStatus(route[2],true);location.assign(route[1]);return;}
+    if(route){navigateWithAnnouncement(route[1],route[2]);return;}
     if(/^(read|read aloud|speak|describe|explain) (this|the result|the document|the transcript|the page|it)$/.test(phrase)||phrase==='read everything aloud'){
       if(!readResult())sayStatus('There is no result to read on this page.',true);return;
     }
@@ -82,8 +100,10 @@
       try{const response=await fetch('/write/command',{method:'POST',body:data,credentials:'same-origin'});if(!response.ok)throw new Error('Document preparation failed.');const html=await response.text();document.open();document.write(html);document.close();sayStatus('Your draft is ready. Review it before approving or downloading.',true);}
       catch(_){sayStatus('I could not prepare the document. Please try again.',true);}return;
     }
-    if(/^(talk to|speak to|start conversation with) eva$/.test(phrase)){location.assign('/chat#live-voice');return;}
-    sayStatus('I heard: '+raw+'. I can navigate, read results, run available page actions, and prepare documents. Try a specific command.',true);
+    if(/^(talk to|speak to|start conversation with) eva$/.test(phrase)){navigateWithAnnouncement('/chat#live-voice','Opening live conversation with EVA.');return;}
+    // Unmatched speech becomes a spoken conversational turn with EVA instead
+    // of ending in a dead-end status message.
+    navigateWithAnnouncement('/chat?voicePrompt='+encodeURIComponent(raw),'Opening EVA conversation.');
   }
   function start(){
     if(!SpeechRecognition){sayStatus('Voice control requires Microsoft Edge or Chrome and microphone permission.',true);return;}
