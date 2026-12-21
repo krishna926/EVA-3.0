@@ -2,15 +2,15 @@
 {% block title %}Video Intelligence{% endblock %}
 {% block content %}
 <div class="chat-layout">
- <div class="chat-heading"><div><p class="eyebrow">GEMINI VIDEO UNDERSTANDING</p><h1>Video Intelligence<span class="accent">.</span></h1><p class="muted">Upload a video and ask EVA to summarize or explain what happens.</p></div><a class="button-ghost" href="/chat">← Back to EVA</a></div>
+ <div class="chat-heading"><div><p class="eyebrow">GEMINI VIDEO UNDERSTANDING</p><h1>Video Intelligence<span class="accent">.</span></h1><p class="muted">Upload a video to receive a written explanation of its spoken content, important visual events and key details.</p></div><a class="button-ghost" href="/chat">← Back to EVA</a></div>
  <section class="panel narrow">
   {% if error %}<div class="voice-notice">{{ error }}</div>{% endif %}
   <form class="stack" method="post" enctype="multipart/form-data">
    <label>Choose video<input type="file" name="video" accept="video/mp4,video/webm,video/quicktime,video/mpeg" required></label>
-   <label>What should EVA do?<textarea name="question" rows="3">Summarize this video. Explain the main events, important details and key takeaways.</textarea></label>
+   <label>What should EVA do?<textarea name="question" rows="3">Create an accessible video transcript and description. Include the spoken words as accurately as possible, identify speakers when clear, describe important visual events, and organize the result into readable sections. Do not invent dialogue.</textarea></label>
    <button class="button-primary" type="submit">Analyze video ↗</button>
   </form>
-  {% if result %}<hr><h2>EVA video summary</h2><p class="answer">{{ result }}</p>{% endif %}
+  {% if result %}<hr><h2>Video transcript &amp; description</h2><p class="answer">{{ result }}</p>{% if result_audio %}<h3>Listen to the video explanation</h3><audio controls preload="none" aria-label="Spoken video description"><source src="{{ result_audio }}" type="audio/wav"></audio>{% elif audio_error %}<p class="muted">Audio playback unavailable: {{ audio_error }}</p>{% endif %}{% endif %}
  </section>
 </div>
 {% endblock %}
