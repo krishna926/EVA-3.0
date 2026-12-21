@@ -94,7 +94,7 @@
     try{recognition.start();sayStatus('Listening. Speak your command, then release Ctrl.');}catch(_){held=false;sayStatus('Could not start the microphone. Try again.',true);}
   }
   function stop(){if(!held)return;held=false;sayStatus('Processing your command.');try{recognition&&recognition.stop();}catch(_){}}
-  document.addEventListener('keydown',event=>{if(event.key!=='Control'||event.repeat||event.altKey||event.metaKey||event.shiftKey)return;const el=event.target;if(el&&(el.isContentEditable||/^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName)))return;start();});
+  document.addEventListener('keydown',event=>{if(event.key!=='Control'||event.repeat||event.altKey||event.metaKey||event.shiftKey)return;start();});
   document.addEventListener('keyup',event=>{if(event.key==='Control')stop();});
   window.addEventListener('blur',stop);
   status.addEventListener('click',()=>sayStatus(SpeechRecognition?'Hold Ctrl, speak one command, then release Ctrl.':'Use Microsoft Edge or Chrome and allow microphone access.'));
