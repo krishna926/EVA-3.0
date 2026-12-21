@@ -1,22 +1,37 @@
 import os, base64, io, wave, requests
+from threading import local
+from requests.adapters import HTTPAdapter
 
 TEXT_MODEL = os.getenv("GEMINI_MODEL", "gemini-2.5-flash")
 TTS_MODEL = os.getenv("GEMINI_TTS_MODEL", "gemini-2.5-flash-preview-tts")
 API_ROOT = "https://generativelanguage.googleapis.com/v1beta/models"
+
+# Keep HTTP connections warm per worker thread. Reusing TLS connections avoids
+# paying the connection setup cost on every Gemini request.
+_http_local = local()
+
+def _http_session():
+    session = getattr(_http_local, "session", None)
+    if session is None:
+        session = requests.Session()
+        adapter = HTTPAdapter(pool_connections=4, pool_maxsize=8, max_retries=0)
+        session.mount("https://", adapter)
+        session.mount("http://", adapter)
+        _http_local.session = session
+    return session
 
 def _post(model, payload, timeout=90):
     key = os.getenv("GEMINI_API_KEY")
     if not key:
         return None, "Gemini is not configured. Add GEMINI_API_KEY to Vercel Environment Variables."
     try:
-        response = requests.post(
+        response = _http_session().post(
             f"{API_ROOT}/{model}:generateContent",
             params={"key": key},
             json=payload,
             timeout=timeout,
         )
         if not response.ok:
-            # Keep provider diagnostics in server logs, never expose the API key.
             print(f"Gemini API error {response.status_code}: {response.text[:1200]}")
             try:
                 detail = response.json().get("error", {}).get("message", "Gemini request failed.")
@@ -74,7 +89,6 @@ def speech(text):
         parts = result["candidates"][0]["content"]["parts"]
         audio = next(p["inlineData"]["data"] for p in parts if "inlineData" in p)
         pcm = base64.b64decode(audio)
-        # Gemini TTS returns 24 kHz, 16-bit, mono PCM. Wrap it as a playable WAV.
         output = io.BytesIO()
         with wave.open(output, "wb") as wav:
             wav.setnchannels(1)
@@ -86,13 +100,11 @@ def speech(text):
         print(f"Gemini TTS response parsing error: {type(exc).__name__}")
         return None, "Gemini did not return playable audio. Check that the selected Gemini model supports text-to-speech."
 
-
 def video_analysis(data, mime, question):
     prompt = question or "Summarize this video and explain the important events."
     payload = {"contents": [{"role": "user", "parts": [{"text": prompt}, {"inline_data": {"mime_type": mime, "data": base64.b64encode(data).decode("ascii")}}]}]}
     result, error = _post(TEXT_MODEL, payload, timeout=180)
     return error or _text(result)
-
 
 def format_document(transcript, document_type, recipient="", context=""):
     kinds = {
@@ -107,9 +119,9 @@ def format_document(transcript, document_type, recipient="", context=""):
     prompt = (
         "You are EVA's accessibility writing assistant. Convert dictated words into the requested format. "
         "Preserve facts, names, numbers, addresses, dates and intent. Correct grammar and organize text, but NEVER invent missing facts. "
-        "Use [PLEASE ADD ...] placeholders for essential missing information. Return only the finished editable draft.\\n\\n"
-        f"Document type: {document_type}\\nRecipient/address supplied: {recipient or 'Not supplied'}\\nAdditional context: {context or 'None'}\\n"
-        f"Formatting instruction: {instruction}\\nDictated content: {transcript}"
+        "Use [PLEASE ADD ...] placeholders for essential missing information. Return only the finished editable draft.\n\n"
+        f"Document type: {document_type}\nRecipient/address supplied: {recipient or 'Not supplied'}\nAdditional context: {context or 'None'}\n"
+        f"Formatting instruction: {instruction}\nDictated content: {transcript}"
     )
     data, error = _post(TEXT_MODEL, {"contents":[{"role":"user","parts":[{"text":prompt}]}]}, timeout=120)
     return error or _text(data)
