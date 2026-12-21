@@ -72,7 +72,6 @@ def chat(prompt, history):
         "generationConfig": {
             "temperature": 0.4,
             "maxOutputTokens": 512,
-            "thinkingConfig": {"thinkingBudget": 0}
         }
     }
     data, error = _post(TEXT_MODEL, payload, timeout=45)
