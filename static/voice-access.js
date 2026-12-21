@@ -208,15 +208,21 @@
       else if (event.error !== 'no-speech' && event.error !== 'aborted') setStatus('Voice input error: ' + event.error);
     };
     recognition.onend = async () => {
-      if (recording) return;
+      recording = false;
       const spoken = transcript.trim();
       recognition = null;
-      if (!spoken) { button.textContent = '🎙 EVA Voice'; button.setAttribute('aria-pressed', 'false'); setStatus('No speech detected. Try again.'); return; }
+      if (!spoken) {
+        button.textContent = '🎙 EVA Voice';
+        button.setAttribute('aria-pressed', 'false');
+        setStatus('No speech detected. Try again.');
+        return;
+      }
       busy = true;
+      button.textContent = 'Processing…';
+      button.setAttribute('aria-pressed', 'false');
       await execute(spoken);
       busy = false;
       button.textContent = '🎙 EVA Voice';
-      button.setAttribute('aria-pressed', 'false');
     };
     try {
       recognition.start();
