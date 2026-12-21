@@ -174,7 +174,18 @@
  }
 
  const voicePrompt = new URLSearchParams(location.search).get('voicePrompt');
- if (voicePrompt) { history.replaceState({}, '', '/chat#live-voice'); sendLive(voicePrompt); }
+ if (voicePrompt) {
+   // A global Ctrl+voice request enters the same spoken turn-taking session.
+   if(liveStart&&liveStop&&SpeechRecognition){
+     liveActive=true;liveStart.disabled=true;liveStop.disabled=false;
+     history.replaceState({}, '', '/chat#live-voice');
+     sendLive(voicePrompt);
+   }else{
+     history.replaceState({}, '', '/chat');
+     appendLiveMessage('user',voicePrompt);
+     liveState('This browser does not support live speech recognition. Please use text chat or Chrome/Edge.');
+   }
+ }
 
  // Automatic spoken replies for ordinary text and push-to-talk chat.
  // Live conversation already speaks its own replies, so this runs only after
