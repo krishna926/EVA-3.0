@@ -148,9 +148,12 @@
      liveRecognition.onerror=event=>{if(event.error==='not-allowed'){liveActive=false;liveStart.disabled=false;liveStop.disabled=true;liveState('Please allow microphone access in browser settings.');}else liveState('Microphone: '+event.error);};
      liveRecognition.onend=()=>{if(liveActive&&!liveSpeaking)setTimeout(startRecognition,300);};
      liveStart.addEventListener('click',()=>{liveActive=true;liveStart.disabled=true;liveStop.disabled=false;startRecognition();});
+     if (location.hash === '#live-voice') liveStart.click();
      liveStop.addEventListener('click',()=>{liveActive=false;liveStart.disabled=false;liveStop.disabled=true;try{liveRecognition.stop();}catch(_){}liveAudio.pause();liveState('Live conversation stopped.');});
    }
  }
 
+ const voicePrompt = new URLSearchParams(location.search).get('voicePrompt');
+ if (voicePrompt) { history.replaceState({}, '', '/chat#live-voice'); sendLive(voicePrompt); }
 </script>
 {% endblock %}
