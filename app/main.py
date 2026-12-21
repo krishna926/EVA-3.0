@@ -1,5 +1,6 @@
 import os, base64
 from pathlib import Path
+from urllib.parse import urlsplit
 from dotenv import load_dotenv
 
 # Load local .env before modules read environment variables.
