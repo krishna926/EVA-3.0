@@ -311,7 +311,7 @@ def save_settings(req:Request,theme:str=Form("dark"),accent:str=Form("#39d5ff"))
     with SessionLocal() as db:
         u=who(req,db)
         if not u: return RedirectResponse("/login",303)
-        u.theme=theme if theme in ("dark","light") else "dark"
+        u.theme="dark"
         u.accent=accent if len(accent)==7 and accent.startswith("#") else "#39d5ff"
         db.commit()
         return render(req,"settings.html",user=u,saved=True)
