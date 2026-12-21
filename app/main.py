@@ -52,6 +52,25 @@ def audio_uri(text):
 def allowed_audio_mime(upload):
     return (upload.content_type or "").split(";", 1)[0].strip().lower()
 
+def workspace_route(prompt):
+    """Resolve explicit, safe navigation intents for the website workspace."""
+    text=" ".join((prompt or "").lower().strip().split()).strip(" .!?")
+    aliases={
+        "/dashboard":("open dashboard","go to dashboard","show dashboard","open home","go home"),
+        "/vision":("open vision","go to vision","open eva vision","open image analyzer","open image analysis"),
+        "/video":("open video","go to video","open video intelligence"),
+        "/hearing":("open hearing","go to hearing","open hearing tools"),
+        "/captions":("open captions","go to captions","open live captions"),
+        "/write":("open document writer","go to document writer","open voice document writer"),
+        "/settings":("open settings","go to settings","open preferences"),
+        "/profile":("open profile","go to profile","open my profile"),
+        "/chat":("open chat","go to chat","open ai assistant","talk to eva","start live voice")
+    }
+    for path, phrases in aliases.items():
+        if text in phrases:
+            return path
+    return None
+
 @app.get("/health")
 def health(): return {"status":"ok","app":"EVA"}
 
@@ -150,6 +169,9 @@ def send(req:Request,prompt:str=Form(...),cid:str|None=Form(None)):
     # HTML hidden inputs submit an empty string for a new conversation.
     # Parse only positive integer chat IDs; never let an empty value become a 422 error.
     raw_cid=(cid or "").strip()
+    route=workspace_route(prompt)
+    if route:
+        return RedirectResponse(route + ("#live-voice" if route==="/chat" else ""),303)
     chat_id=int(raw_cid) if raw_cid.isdigit() and int(raw_cid)>0 else None
     with SessionLocal() as db:
         u=who(req,db)
@@ -184,6 +206,9 @@ async def live_chat_api(req:Request):
         return JSONResponse({"error":"Invalid chat request."},status_code=400)
     if not prompt or len(prompt)>6000:
         return JSONResponse({"error":"Message must contain 1 to 6000 characters."},status_code=400)
+    route=workspace_route(prompt)
+    if route:
+        return JSONResponse({"action":route,"cid":None})
     chat_id=int(raw_cid) if raw_cid.isdigit() and int(raw_cid)>0 else None
     with SessionLocal() as db:
         u=who(req,db)
