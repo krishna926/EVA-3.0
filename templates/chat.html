@@ -81,12 +81,7 @@
            const accent=document.createElement('input');accent.type='hidden';accent.name='accent';accent.value='{{ user.accent or "#39d5ff" }}';form.appendChild(accent);
            document.body.appendChild(form);setStatus('Enabling dark mode…');form.submit();return;
          }
-         if(/^(enable|turn on|switch to) light mode$/.test(command)||/^light mode$/.test(command)){
-           const form=document.createElement('form');form.method='post';form.action='/settings';
-           const theme=document.createElement('input');theme.type='hidden';theme.name='theme';theme.value='light';form.appendChild(theme);
-           const accent=document.createElement('input');accent.type='hidden';accent.name='accent';accent.value='{{ user.accent or "#39d5ff" }}';form.appendChild(accent);
-           document.body.appendChild(form);setStatus('Enabling light mode…');form.submit();return;
-         }
+         if(/^(enable|turn on|switch to) light mode$/.test(command)||/^light mode$/.test(command)){setStatus('EVA uses dark mode only.');return;}
          prompt.value=spoken;setStatus('Sending your voice message to EVA…');if(chatForm)chatForm.requestSubmit();else prompt.form?.requestSubmit();
        }catch(err){setStatus(err.message||'Could not transcribe audio.');}
        finally{button.disabled=false;active=false;recorder=null;stream=null;}
