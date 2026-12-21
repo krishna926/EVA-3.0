@@ -171,7 +171,7 @@ def send(req:Request,prompt:str=Form(...),cid:str|None=Form(None)):
     raw_cid=(cid or "").strip()
     route=workspace_route(prompt)
     if route:
-        return RedirectResponse(route + ("#live-voice" if route==="/chat" else ""),303)
+        return RedirectResponse(route + ("#live-voice" if route == "/chat" else ""),303)
     chat_id=int(raw_cid) if raw_cid.isdigit() and int(raw_cid)>0 else None
     with SessionLocal() as db:
         u=who(req,db)
