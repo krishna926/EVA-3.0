@@ -307,6 +307,19 @@ def write_page(req:Request):
         u=who(req,db)
         return RedirectResponse("/login",303) if not u else render(req,"document.html",user=u,transcript=None,draft=None,audio_uri=None,error=None,confirmed=False)
 
+@app.post("/write/command",response_class=HTMLResponse)
+async def write_voice_command(req:Request,instruction:str=Form(...),document_type:str=Form("formal letter")):
+    instruction=instruction.strip()
+    if not instruction or len(instruction)>6000:
+        return RedirectResponse("/write",303)
+    with SessionLocal() as db:
+        u=who(req,db)
+        if not u: return RedirectResponse("/login",303)
+    draft=await run_in_threadpool(format_document,instruction,document_type,"","Prepare a complete, editable draft from the user's spoken instruction. Do not send, submit, or claim the document has been sent.")
+    if draft.startswith(("Gemini API error","Gemini is not configured","Could not connect")):
+        return render(req,"document.html",user=u,transcript=instruction,draft=None,audio_uri=None,error=draft,confirmed=False,document_type=document_type)
+    return render(req,"document.html",user=u,transcript=instruction,draft=draft,audio_uri=None,error=None,confirmed=False,document_type=document_type)
+
 @app.post("/write/dictate",response_class=HTMLResponse)
 async def write_dictate(req:Request,audio:UploadFile=File(...),document_type:str=Form("formal letter"),recipient:str=Form(""),context:str=Form("")):
     with SessionLocal() as db:
