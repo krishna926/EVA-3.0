@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block title %}Browser Screen Reader{% endblock %}
+{% block content %}
+<link rel="stylesheet" href="/static/screen-reader.css">
+<div class="sr-page">
+<header class="sr-heading"><div><p class="sr-eyebrow">EVA ACCESSIBILITY · BROWSER VISION</p><h2>Screen Reader<span>.</span></h2><p class="sr-subtitle">Let EVA understand the browser tab you choose, describe what is visible and read it aloud.</p></div><a class="sr-back" href="/dashboard">← Workspace</a></header>
+{% if not feature_enabled %}
+<section class="sr-disabled"><div class="sr-orb">◉</div><h3>Screen Reader is installed but switched off</h3><p>This isolated feature stays disabled until tested. Set <code>EVA_SCREEN_READER_ENABLED=true</code> in the feature environment to activate it. Your running EVA remains unchanged.</p></section>
+{% else %}
+<section class="sr-layout">
+<div class="sr-main-card"><div class="sr-card-top"><i class="sr-live-dot"></i><span id="sr-status" role="status" aria-live="polite">Not sharing</span><small>PRIVATE SESSION · NO FRAME STORAGE</small></div>
+<div class="sr-preview-wrap"><video id="sr-preview" autoplay muted playsinline></video><div id="sr-placeholder" class="sr-placeholder"><b>▣</b><strong>Your shared tab preview appears here</strong><p>Choose a Chrome or Edge tab in the browser sharing dialog.</p></div></div>
+<div class="sr-controls"><button class="sr-button sr-primary" id="sr-start" type="button">Start sharing a tab ↗</button><button class="sr-button" id="sr-capture" type="button" disabled>Describe this screen</button><button class="sr-button sr-stop" id="sr-stop" type="button" disabled>Stop sharing</button></div>
+<div class="sr-live-toggle"><label><input id="sr-live" type="checkbox" disabled><span><b>Live assist</b><small>Check the visible tab every 10 seconds for meaningful changes.</small></span></label><label><input id="sr-speak" type="checkbox" checked> Read answers aloud</label></div></div>
+<aside class="sr-side-card"><p class="sr-eyebrow">ASK EVA</p><h3>What should I look for?</h3><p class="sr-muted">Ask about the current screen, visible email, buttons, headings or instructions.</p><label class="sr-label" for="sr-question">Your question</label><textarea id="sr-question" rows="4">Describe the visible browser page for a person who cannot see it. Read important headings, labels and visible text. Explain clearly without guessing.</textarea><div class="sr-ask-row"><button id="sr-mic" class="sr-button" type="button" aria-label="Speak your question">🎙</button><button id="sr-ask" class="sr-button sr-primary" type="button" disabled>Ask EVA</button></div><p id="sr-mic-hint" class="sr-hint">Voice input depends on Chrome/Edge speech recognition support.</p><div class="sr-tip"><b>How to use</b><ol><li>Open the website you want EVA to read in another tab.</li><li>Return here and choose that tab in the browser sharing dialog.</li><li>Ask EVA to describe or read the visible content.</li><li>Scroll the shared tab to continue through long pages.</li></ol></div></aside></section>
+<section class="sr-output-card"><div class="sr-output-head"><div><p class="sr-eyebrow">VISUAL UNDERSTANDING</p><h3>EVA's description</h3></div><span id="sr-time">Waiting for a screen</span></div><div id="sr-answer" class="sr-answer" aria-live="polite">Start sharing a browser tab, then ask EVA to explain what is visible.</div><audio id="sr-audio" controls hidden></audio><p id="sr-error" class="sr-error" role="alert"></p></section>
+<p class="sr-privacy"><b>Privacy:</b> sharing starts only after you press the button and choose a tab. Frames are sent to EVA's configured Gemini service for analysis and are not saved by this feature. Avoid sharing sensitive information unless you are comfortable sending visible content for AI analysis. Stop sharing at any time.</p>
+</div><script src="/static/screen-reader.js" defer></script>
+{% endif %}{% endblock %}
