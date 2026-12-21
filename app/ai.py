@@ -1,14 +1,18 @@
-import os, base64, io, wave, requests
+import os, base64, io, wave, time, email.utils
+import requests
 from threading import local
 from requests.adapters import HTTPAdapter
 
 TEXT_MODEL = os.getenv("GEMINI_MODEL", "gemini-2.5-flash")
 TTS_MODEL = os.getenv("GEMINI_TTS_MODEL", "gemini-2.5-flash-preview-tts")
 API_ROOT = "https://generativelanguage.googleapis.com/v1beta/models"
+MAX_RETRIES = 2
+RETRYABLE_STATUS = {408, 429, 500, 502, 503, 504}
 
 # Keep HTTP connections warm per worker thread. Reusing TLS connections avoids
 # paying the connection setup cost on every Gemini request.
 _http_local = local()
+
 
 def _http_session():
     session = getattr(_http_local, "session", None)
@@ -20,34 +24,101 @@ def _http_session():
         _http_local.session = session
     return session
 
+
+def _error_message(status, detail=""):
+    """Translate provider errors into calm, actionable messages for EVA users."""
+    detail_lower = (detail or "").lower()
+    if status == 400:
+        return "I couldn't process that request. Please try a shorter message or a supported file, and try again."
+    if status in (401, 403):
+        return "EVA's AI connection needs attention. Please try again later; the administrator may need to check the Gemini API configuration."
+    if status == 404:
+        return "The selected Gemini service is temporarily unavailable. Please try again later."
+    if status == 413:
+        return "That request is too large for Gemini. Please use a smaller file or shorter input."
+    if status == 429:
+        if any(term in detail_lower for term in ("per day", "daily limit", "billing", "spend limit", "check your plan")):
+            return "EVA has reached the Gemini usage allowance for now. Your work is safe; please try again later."
+        return "Gemini is receiving too many requests right now. Please wait a moment and try again."
+    if status in (408, 500, 502, 503, 504):
+        return "Gemini is temporarily busy. Please try again in a moment; your work is safe."
+    return "EVA couldn't complete that AI request just now. Please try again."
+
+
+def _retry_delay(response, attempt):
+    """Honor a short Retry-After hint, otherwise use capped exponential backoff."""
+    retry_after = response.headers.get("Retry-After") if response is not None else None
+    if retry_after:
+        try:
+            return min(4.0, max(0.0, float(retry_after)))
+        except (TypeError, ValueError):
+            try:
+                parsed = email.utils.parsedate_to_datetime(retry_after)
+                return min(4.0, max(0.0, parsed.timestamp() - time.time()))
+            except (TypeError, ValueError, OverflowError):
+                pass
+    return min(4.0, 0.8 * (2 ** attempt))
+
+
 def _post(model, payload, timeout=90):
     key = os.getenv("GEMINI_API_KEY")
     if not key:
-        return None, "Gemini is not configured. Add GEMINI_API_KEY to Vercel Environment Variables."
-    try:
-        response = _http_session().post(
-            f"{API_ROOT}/{model}:generateContent",
-            params={"key": key},
-            json=payload,
-            timeout=timeout,
-        )
-        if not response.ok:
-            print(f"Gemini API error {response.status_code}: {response.text[:1200]}")
+        return None, "EVA's AI service is not configured yet. Please contact the administrator."
+
+    for attempt in range(MAX_RETRIES + 1):
+        response = None
+        try:
+            response = _http_session().post(
+                f"{API_ROOT}/{model}:generateContent",
+                params={"key": key},
+                json=payload,
+                timeout=timeout,
+            )
+            if response.ok:
+                try:
+                    return response.json(), None
+                except ValueError:
+                    print("Gemini returned a non-JSON success response.")
+                    return None, "Gemini returned an unexpected response. Please try again."
+
             try:
-                detail = response.json().get("error", {}).get("message", "Gemini request failed.")
-            except Exception:
-                detail = "Gemini request failed."
-            return None, f"Gemini API error ({response.status_code}): {detail}"
-        return response.json(), None
-    except requests.RequestException as exc:
-        print(f"Gemini connection error: {type(exc).__name__}: {exc}")
-        return None, "Could not connect to Gemini. Please try again."
+                error_body = response.json().get("error", {})
+                detail = str(error_body.get("message", ""))
+            except (ValueError, AttributeError, TypeError):
+                detail = ""
+
+            status = response.status_code
+            detail_lower = detail.lower()
+            hard_quota = status == 429 and any(
+                term in detail_lower
+                for term in ("per day", "daily limit", "billing", "spend limit", "check your plan")
+            )
+            should_retry = status in RETRYABLE_STATUS and not hard_quota and attempt < MAX_RETRIES
+            # Keep diagnostics useful without exposing prompts, API keys, or raw provider payloads.
+            print(f"Gemini request failed: HTTP {status}; retry={should_retry}; attempt={attempt + 1}")
+            if should_retry:
+                time.sleep(_retry_delay(response, attempt))
+                continue
+            return None, _error_message(status, detail)
+
+        except requests.RequestException as exc:
+            should_retry = attempt < MAX_RETRIES
+            print(f"Gemini connection issue: {type(exc).__name__}; retry={should_retry}; attempt={attempt + 1}")
+            if should_retry:
+                time.sleep(min(4.0, 0.8 * (2 ** attempt)))
+                continue
+            return None, "EVA couldn't reach Gemini just now. Please check your connection and try again."
+
+    return None, "Gemini is temporarily busy. Please try again in a moment."
+
 
 def _text(data):
     try:
-        return "".join(p.get("text", "") for p in data["candidates"][0]["content"]["parts"] if p.get("text"))
+        text = "".join(p.get("text", "") for p in data["candidates"][0]["content"]["parts"] if p.get("text"))
+        return text or "Gemini returned an empty response. Please try again."
     except (KeyError, IndexError, TypeError):
         return "Gemini returned an empty response. Please try again."
+
 
 def chat(prompt, history):
     # EVA is also the workspace controller: guide users to the right built-in
@@ -69,13 +140,11 @@ def chat(prompt, history):
     payload = {
         "systemInstruction": {"parts": [{"text": system}]},
         "contents": contents,
-        "generationConfig": {
-            "temperature": 0.4,
-            "maxOutputTokens": 512,
-        }
+        "generationConfig": {"temperature": 0.4, "maxOutputTokens": 512}
     }
     data, error = _post(TEXT_MODEL, payload, timeout=45)
     return error or _text(data)
+
 
 def vision(data, mime, question):
     payload = {"contents": [{"role": "user", "parts": [
@@ -85,6 +154,7 @@ def vision(data, mime, question):
     result, error = _post(TEXT_MODEL, payload)
     return error or _text(result)
 
+
 def transcribe(audio_bytes, mime):
     payload = {"contents": [{"role": "user", "parts": [
         {"text": "Transcribe the spoken audio accurately. Preserve the original language and wording. Return only the transcription."},
@@ -92,6 +162,7 @@ def transcribe(audio_bytes, mime):
     ]}]}
     result, error = _post(TEXT_MODEL, payload, timeout=120)
     return error or _text(result)
+
 
 def speech(text):
     if not text or not text.strip():
@@ -119,13 +190,15 @@ def speech(text):
         return output.getvalue(), None
     except (KeyError, IndexError, StopIteration, ValueError) as exc:
         print(f"Gemini TTS response parsing error: {type(exc).__name__}")
-        return None, "Gemini did not return playable audio. Check that the selected Gemini model supports text-to-speech."
+        return None, "EVA couldn't create audio this time. The text response is still available."
+
 
 def video_analysis(data, mime, question):
     prompt = question or "Summarize this video and explain the important events."
     payload = {"contents": [{"role": "user", "parts": [{"text": prompt}, {"inline_data": {"mime_type": mime, "data": base64.b64encode(data).decode("ascii")}}]}]}
     result, error = _post(TEXT_MODEL, payload, timeout=180)
     return error or _text(result)
+
 
 def format_document(transcript, document_type, recipient="", context=""):
     kinds = {
