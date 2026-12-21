@@ -251,7 +251,7 @@ async def visionpage_post(req:Request,image:UploadFile=File(...),question:str=Fo
     raw=await image.read()
     if not raw or len(raw)>8*1024*1024:
         return render(req,"vision.html",user=user,result=None,error="Image must be non-empty and no larger than 8 MB.")
-    mime=allowed_audio_mime(image)
+    mime=(image.content_type or "").split(";",1)[0].strip().lower()
     if mime not in ("image/jpeg","image/png","image/webp"):
         return render(req,"vision.html",user=user,result=None,error="Use JPG, PNG or WEBP.")
     result=await run_in_threadpool(vision,raw,mime,question)
