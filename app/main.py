@@ -173,6 +173,41 @@ def send(req:Request,prompt:str=Form(...),cid:str|None=Form(None)):
         db.commit()
     return RedirectResponse(f"/chat?cid={conversation_id}",303)
 
+
+@app.post("/api/chat")
+async def live_chat_api(req:Request):
+    try:
+        payload=await req.json()
+        prompt=str(payload.get("prompt","")).strip()
+        raw_cid=str(payload.get("cid") or "").strip()
+    except Exception:
+        return JSONResponse({"error":"Invalid chat request."},status_code=400)
+    if not prompt or len(prompt)>6000:
+        return JSONResponse({"error":"Message must contain 1 to 6000 characters."},status_code=400)
+    chat_id=int(raw_cid) if raw_cid.isdigit() and int(raw_cid)>0 else None
+    with SessionLocal() as db:
+        u=who(req,db)
+        if not u:
+            return JSONResponse({"error":"Please sign in again."},status_code=401)
+        conversation=db.get(Chat,chat_id) if chat_id else None
+        if conversation and conversation.user_id!=u.id:
+            raise HTTPException(404)
+        if not conversation:
+            conversation=Chat(user_id=u.id,title=prompt[:70])
+            db.add(conversation)
+            db.commit()
+            db.refresh(conversation)
+        conversation_id=conversation.id
+        history=db.scalars(select(Message).where(Message.chat_id==conversation_id).order_by(Message.id.desc()).limit(12)).all()
+        history_data=[{"role":x.role,"content":x.content} for x in reversed(history)]
+        db.add(Message(chat_id=conversation_id,role="user",content=prompt))
+        db.commit()
+    answer=await run_in_threadpool(chat,prompt,history_data)
+    with SessionLocal() as db:
+        db.add(Message(chat_id=conversation_id,role="assistant",content=answer))
+        db.commit()
+    return JSONResponse({"answer":answer,"cid":conversation_id})
+
 @app.get("/vision",response_class=HTMLResponse)
 def visionpage(req:Request):
     with SessionLocal() as db:
