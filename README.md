@@ -3,6 +3,7 @@
 EVA is a Python-backed AI workspace with a responsive HTML/CSS/Jinja2 interface. FastAPI handles routes and authentication, PostgreSQL stores account and conversation data, and Gemini provides supported AI and speech operations.
 
 ## Technology
+- Python runtime: 3.11 (pinned in `.python-version`)
 - Backend: Python + FastAPI
 - UI: server-rendered HTML, Jinja2 templates and CSS
 - Browser enhancements: small JavaScript modules for microphone recording, browser-supported live captions and local scrollbar preference
@@ -35,10 +36,10 @@ Set `DATABASE_URL`, a long random `SESSION_SECRET`, and `GEMINI_API_KEY` in the 
 - Dashboard and saved AI conversations.
 - Gemini-powered AI Assistant.
 - EVA Vision for image understanding with spoken result playback when TTS is available.
-- Video Intelligence for supported uploads, readable explanations and spoken summaries.
+- Video Intelligence for supported uploads and readable text explanations (text-only output by default).
 - Hearing Tools for audio upload or microphone recording and speech-to-text.
 - Live Captions using browser speech-recognition support, with English (India), Tamil, Hindi and English (US) choices.
-- Text-to-Speech for supported EVA responses and generated explanations.
+- Gemini Text-to-Speech for supported EVA responses and generated explanations.
 - Voice Document Writer for dictated letters, emails, paragraphs, notes and form responses. Drafts can be edited, read back and explicitly approved before download; EVA does not send documents.
 - Dark/light theme and accent preferences, profile page, EVA branding and favicon.
 - Scrollbar appearance preference stored locally in the browser.
@@ -46,7 +47,7 @@ Set `DATABASE_URL`, a long random `SESSION_SECRET`, and `GEMINI_API_KEY` in the 
 ## Browser support and limitations
 - Live captions require a browser that implements the Web Speech Recognition API (commonly Chromium-based browsers); support varies by browser, operating system and locale.
 - Microphone recording requires a secure context (HTTPS or localhost) and explicit microphone permission.
-- Speech-to-text and text-to-speech depend on configured Gemini credentials and model availability.
+- Speech-to-text and Gemini text-to-speech depend on configured Gemini credentials, model availability and browser audio playback support.
 - The scrollbar preference is stored in the current browser, not synced between devices.
 - Screen recording / screen sharing is intentionally excluded from this release.
 - Browser Screen Reader is also intentionally excluded.

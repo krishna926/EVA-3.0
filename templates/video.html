@@ -5,13 +5,13 @@
  <div class="chat-heading"><div><p class="eyebrow">GEMINI VIDEO UNDERSTANDING</p><h1>Video Intelligence<span class="accent">.</span></h1><p class="muted">Upload a video to receive a written explanation of its spoken content, important visual events and key details.</p></div><a class="button-ghost" href="/chat">← Back to EVA</a></div>
  <img class="tool-banner" src="/static/img/feature-video.svg" alt="">
  <section class="panel narrow">
-  {% if error %}<div class="voice-notice">{{ error }}</div>{% endif %}
+  {% if error %}<div class="voice-notice" role="alert">{{ error }}</div>{% endif %}
   <form class="stack" method="post" enctype="multipart/form-data">
    <label>Choose video<input type="file" name="video" accept="video/mp4,video/webm,video/quicktime,video/mpeg" required></label>
    <label>What should EVA do?<textarea name="question" rows="3">Create an accessible video transcript and description. Include the spoken words as accurately as possible, identify speakers when clear, describe important visual events, and organize the result into readable sections. Do not invent dialogue.</textarea></label>
    <button class="button-primary" type="submit">Analyze video ↗</button>
   </form>
-  {% if result %}<hr><h2>Video transcript &amp; description</h2><p class="answer">{{ result }}</p><h3>Listen to the video explanation</h3><form method="post" action="/speak" target="_blank" class="voice-play"><input type="hidden" name="text" value="{{ result }}"><button class="text-link" type="submit">♫ Listen to explanation</button></form>{% endif %}
+  {% if result %}<hr><h2>Video transcript &amp; description</h2><p class="answer">{{ result }}</p><p class="muted">Video results are displayed as text. No automatic narration or audio playback is started.</p>{% endif %}
  </section>
 </div>
 {% endblock %}

@@ -100,3 +100,21 @@ details{background:rgba(18,31,49,.6);border:1px solid rgba(148,183,220,.16);bord
 .eva-intro-player{border-radius:14px;background:#04080f}
 @media (max-width:900px){.workspace-photo{height:120px}.tool-banner{height:130px}.eva-auth-slides::after{background:rgba(7,11,20,.82)}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}.js-reveal{opacity:1;transform:none}}
+
+/* ---- 7. EVA interaction motion pass ---- */
+@keyframes evaSoftGlow{0%,100%{box-shadow:0 0 0 rgba(73,200,255,0)}50%{box-shadow:0 0 28px rgba(73,200,255,.16)}}
+@keyframes evaPopIn{0%{opacity:0;transform:translateY(12px) scale(.985)}100%{opacity:1;transform:translateY(0) scale(1)}}
+@keyframes evaVoiceRipple{0%{box-shadow:0 0 0 0 rgba(73,200,255,.32)}100%{box-shadow:0 0 0 18px rgba(73,200,255,0)}}
+@keyframes evaLineSweep{0%{background-position:200% 0}100%{background-position:-200% 0}}
+.panel,.workspace-card,.chat-tool-card,.recent-panel{animation:evaPopIn .55s var(--eva-ease) both}
+.panel:focus-within,.workspace-card:focus-within,.chat-tool-card:focus-visible{outline:2px solid rgba(73,200,255,.65);outline-offset:3px}
+#eva-global-voice-button{transition:transform .22s ease,box-shadow .25s ease,background .25s ease}
+#eva-global-voice-button:hover{transform:translateY(-3px);box-shadow:0 12px 34px rgba(73,200,255,.22)}
+#eva-global-voice-button[aria-pressed="true"]{animation:evaVoiceRipple 1.5s ease-out infinite}
+#eva-global-voice-status{animation:evaPopIn .22s ease both}
+.eva-top-status i{animation:evaSoftGlow 2.6s ease-in-out infinite}
+.eva-sidebar-toggle{transition:transform .2s ease,border-color .2s ease,background .2s ease}
+.eva-sidebar-toggle:hover{transform:translateY(-2px);border-color:rgba(73,200,255,.55);background:#14243a}
+.chat-message.assistant{animation:evaPopIn .35s ease both}
+.chat-message.user{animation:evaPopIn .25s ease both}
+@media(prefers-reduced-motion:reduce){.panel,.workspace-card,.chat-tool-card,.recent-panel,.chat-message.assistant,.chat-message.user{animation:none!important}#eva-global-voice-button[aria-pressed="true"]{animation:none!important}}

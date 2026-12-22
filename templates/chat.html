@@ -61,7 +61,7 @@
          const result=await response.json();
          if(!response.ok)throw new Error(result.error||'Transcription failed.');
          const spoken=(result.transcript||'').trim();
-         const command=spoken.toLowerCase().replace(/[.!?,]/g,'').replace(/\\s+/g,' ').trim();
+         const command=spoken.toLowerCase().replace(/[.!?,]/g,'').replace(/\s+/g,' ').trim();
          const routes=[
            [/^(open|go to|show) (the )?(dashboard|home)$/, '/dashboard'],
            [/^(open|go to|show) (the )?(vision|eva vision|image analysis)$/, '/vision'],
@@ -81,12 +81,7 @@
            const accent=document.createElement('input');accent.type='hidden';accent.name='accent';accent.value='{{ user.accent or "#39d5ff" }}';form.appendChild(accent);
            document.body.appendChild(form);setStatus('Enabling dark mode…');form.submit();return;
          }
-         if(/^(enable|turn on|switch to) light mode$/.test(command)||/^light mode$/.test(command)){
-           const form=document.createElement('form');form.method='post';form.action='/settings';
-           const theme=document.createElement('input');theme.type='hidden';theme.name='theme';theme.value='light';form.appendChild(theme);
-           const accent=document.createElement('input');accent.type='hidden';accent.name='accent';accent.value='{{ user.accent or "#39d5ff" }}';form.appendChild(accent);
-           document.body.appendChild(form);setStatus('Enabling light mode…');form.submit();return;
-         }
+         if(/^(enable|turn on|switch to) light mode$/.test(command)||/^light mode$/.test(command)){setStatus('EVA uses dark mode only.');return;}
          prompt.value=spoken;setStatus('Sending your voice message to EVA…');if(chatForm)chatForm.requestSubmit();else prompt.form?.requestSubmit();
        }catch(err){setStatus(err.message||'Could not transcribe audio.');}
        finally{button.disabled=false;active=false;recorder=null;stream=null;}
@@ -124,31 +119,33 @@
    catch(error){if(error.name!=='InvalidStateError')liveState('Could not start microphone: '+error.message);}
  }
  async function speakLive(text){
-   // Use the browser's local speech engine for live replies. This avoids a
-   // second, serial Gemini TTS request after every Gemini chat response.
-   if(!('speechSynthesis' in window)){
-     liveSpeaking=false;liveState('EVA replied in text. This browser has no speech synthesis; continuing to listen.');
-     if(liveActive)startRecognition();return;
+   // Start local browser speech as soon as the Gemini text answer arrives.
+   // This removes the extra Gemini TTS network round trip from live turn-taking.
+   if('speechSynthesis' in window && 'SpeechSynthesisUtterance' in window){
+     liveSpeaking=true;
+     liveState('EVA is speaking…');
+     try{
+       window.speechSynthesis.cancel();
+       const utterance=new SpeechSynthesisUtterance(text);
+       utterance.lang='en-IN';
+       utterance.rate=1.04;
+       utterance.onend=()=>{liveSpeaking=false;if(liveActive){liveState('Listening… speak naturally.');startRecognition();}};
+       utterance.onerror=()=>{liveSpeaking=false;if(liveActive){liveState('Listening… speak naturally.');startRecognition();}};
+       window.speechSynthesis.speak(utterance);
+       return;
+     }catch(_){liveSpeaking=false;}
    }
-   window.speechSynthesis.cancel();
-   const chunks=String(text||'').match(/[^.!?]+[.!?]?/g)||[String(text||'')];
-   let index=0;
-   liveSpeaking=true;liveState('EVA is speaking…');
-   const speakNext=()=>{
-     if(!liveActive){liveSpeaking=false;return;}
-     if(index>=chunks.length){liveSpeaking=false;liveState('Listening… speak naturally.');startRecognition();return;}
-     const part=chunks[index++].trim();if(!part){speakNext();return;}
-     const utterance=new SpeechSynthesisUtterance(part);
-     utterance.lang='en-IN';utterance.rate=1.08;
-     const voices=window.speechSynthesis.getVoices();
-     const voice=voices.find(v=>/en-IN/i.test(v.lang))||voices.find(v=>/^en/i.test(v.lang));
-     if(voice)utterance.voice=voice;
-     utterance.onend=speakNext;
-     utterance.onerror=()=>{liveSpeaking=false;liveState('EVA replied in text. Voice playback could not start.');if(liveActive)startRecognition();};
-     window.speechSynthesis.speak(utterance);
-   };
-   speakNext();
+   if(typeof window.EVAReadAloud==='function'){
+     liveSpeaking=true;liveState('EVA is preparing Gemini voice…');
+     await window.EVAReadAloud(text);
+     liveSpeaking=false;
+     if(liveActive){liveState('Listening… speak naturally.');startRecognition();}
+     return;
+   }
+   liveState('EVA replied in text. Voice playback is unavailable in this browser.');
+   if(liveActive)startRecognition();
  }
+ 
  async function sendLive(text){
    appendLiveMessage('user',text);liveThinking=true;liveState('EVA is thinking…');
    try{
@@ -169,7 +166,7 @@
      liveRecognition.onend=()=>{if(liveActive&&!liveSpeaking&&!liveThinking)setTimeout(startRecognition,300);};
      liveStart.addEventListener('click',()=>{liveActive=true;liveStart.disabled=true;liveStop.disabled=false;startRecognition();});
      if (location.hash === '#live-voice') liveStart.click();
-     liveStop.addEventListener('click',()=>{liveActive=false;liveStart.disabled=false;liveStop.disabled=true;try{liveRecognition.stop();}catch(_){}liveAudio.pause();liveState('Live conversation stopped.');});
+     liveStop.addEventListener('click',()=>{liveActive=false;liveStart.disabled=false;liveStop.disabled=true;try{liveRecognition.stop();}catch(_){}if(typeof window.EVAStopSpeaking==='function')window.EVAStopSpeaking();else liveAudio.pause();if('speechSynthesis' in window)window.speechSynthesis.cancel();liveState('Live conversation stopped.');});
    }
  }
 
@@ -203,24 +200,15 @@
      else sessionStorage.removeItem('eva-speak-next-reply');
    });
  }
- if(sessionStorage.getItem('eva-speak-next-reply')==='1'){
+ const speakSavedReply=()=>{
+   if(sessionStorage.getItem('eva-speak-next-reply')!=='1')return;
    sessionStorage.removeItem('eva-speak-next-reply');
    const latestReply=document.querySelector('.chat-message.assistant:last-of-type p');
-   if(latestReply&&'speechSynthesis' in window){
-     const speakReply=()=>{
-       const text=latestReply.textContent.trim();
-       if(!text)return;
-       window.speechSynthesis.cancel();
-       const utterance=new SpeechSynthesisUtterance(text);
-       utterance.lang='en-IN';utterance.rate=1.02;
-       const voices=window.speechSynthesis.getVoices();
-       const voice=voices.find(v=>/en-IN/i.test(v.lang))||voices.find(v=>/^en/i.test(v.lang));
-       if(voice)utterance.voice=voice;
-       window.speechSynthesis.speak(utterance);
-     };
-     if(window.speechSynthesis.getVoices().length)speakReply();
-     else window.speechSynthesis.onvoiceschanged=speakReply;
+   if(latestReply&&typeof window.EVAReadAloud==='function'){
+     window.EVAReadAloud(latestReply.textContent.trim());
    }
- }
+ };
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',speakSavedReply,{once:true});
+ else speakSavedReply();
 </script>
 {% endblock %}
