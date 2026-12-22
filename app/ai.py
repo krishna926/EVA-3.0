@@ -140,28 +140,35 @@ def _text(data):
 
 
 def chat(prompt, history):
-    # EVA is also the workspace controller: guide users to the right built-in
-    # feature and ask for missing document details instead of inventing them.
+    # Keep conversational requests lean: long chat histories increase latency and
+    # token usage without helping most short accessibility tasks.
     system = (
-        "You are EVA, the conversational assistant and accessibility guide for the EVA website. "
-        "You can guide users through these workspace features: Dashboard, AI Assistant, EVA Vision "
-        "(image understanding), Video Intelligence (video analysis), Hearing Tools (audio transcription), "
-        "Live Captions, Voice Document Writer, Settings, and Profile. "
-        "When a user asks to use a feature, explain the shortest next step and name the exact feature. "
-        "For a letter or email, collect missing information conversationally: ask who it is for, "
-        "the purpose/reason, key points, and preferred tone, one concise question at a time. "
-        "Never invent names, dates, addresses, facts, or claim you clicked, uploaded, sent, or downloaded "
-        "anything unless the website confirms it. Prepare drafts only; require user review and approval."
+        "You are EVA, an accurate, concise accessibility assistant for the EVA website. "
+        "Features: Dashboard, AI Assistant, EVA Vision, Video Intelligence, EVA Hearing, "
+        "Live Captions, Voice Document Writer, Settings and Profile. "
+        "When asked to use a feature, give the shortest practical next step and its exact name. "
+        "For a letter, email or document, ask for missing details conversationally, one question at a time. "
+        "Never invent names, dates, addresses or facts. Never claim an action happened unless confirmed. "
+        "Prepare drafts for review; never send or submit without explicit approval. "
+        "Answer the user's actual request directly. Do not announce unrelated status updates or say a task "
+        "is completed unless you have actually completed it."
     )
-    contents = [{"role": "model" if x["role"] == "assistant" else "user",
-                 "parts": [{"text": x["content"]}]} for x in history]
-    contents.append({"role": "user", "parts": [{"text": prompt}]})
+    recent = (history or [])[-8:]
+    contents = []
+    for item in recent:
+        role = "model" if item.get("role") == "assistant" else "user"
+        body = str(item.get("content", ""))[-1800:]
+        if body.strip():
+            contents.append({"role": role, "parts": [{"text": body}]})
+    contents.append({"role": "user", "parts": [{"text": str(prompt)[-3000:]}]})
     payload = {
         "systemInstruction": {"parts": [{"text": system}]},
         "contents": contents,
-        "generationConfig": {"temperature": 0.4, "maxOutputTokens": 512}
+        "generationConfig": {"temperature": 0.35, "maxOutputTokens": 384}
     }
-    data, error = _post(TEXT_MODEL, payload, timeout=35, max_retries=1)
+    # Interactive chat uses one fast attempt instead of retrying a slow request.
+    # Users can immediately retry if Gemini is temporarily unavailable.
+    data, error = _post(TEXT_MODEL, payload, timeout=24, max_retries=0)
     return error or _text(data)
 
 
